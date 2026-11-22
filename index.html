@@ -23,13 +23,20 @@
 
   .app { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; }
   .song-detail {
-    position: relative; z-index: 1; width: min(860px, 100%);
-    margin: clamp(1rem, 5vh, 3rem) auto; padding: clamp(1rem, 4vw, 2rem);
+    position: fixed; z-index: 1100; top: 50%; left: 50%;
+    width: min(860px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem);
+    transform: translate(-50%, -50%); margin: 0; padding: clamp(1rem, 4vw, 2rem);
+    overflow: auto;
     border: 1px solid var(--theme-border, #cdd9ea); border-radius: 20px;
     background: var(--theme-primary-tint, #fff);
     box-shadow: 0 12px 36px var(--theme-shadow, rgba(59,85,120,0.12));
   }
   .song-detail[hidden] { display: none; }
+  .song-detail-backdrop {
+    position: fixed; inset: 0; z-index: 1090; display: none;
+    border: 0; background: rgba(25,38,58,0.42); backdrop-filter: blur(3px);
+  }
+  body.is-song-detail .song-detail-backdrop { display: block; }
   .song-detail-back {
     display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1.25rem;
     color: var(--theme-secondary-text, #4a6a94); text-decoration: none; font-weight: 650;
@@ -47,6 +54,16 @@
     font: inherit;
   }
   .song-detail-url:focus { outline: 2px solid var(--theme-primary, #6c8fc7); outline-offset: 1px; }
+  .song-detail-notes-label { margin-top: 1rem; }
+  .song-detail-notes {
+    display: block; width: 100%; min-height: 96px; resize: vertical;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--theme-border, #cdd9ea); border-radius: 10px;
+    background: var(--theme-input, #fff); color: var(--theme-text, #2d3e5c);
+    font: inherit; line-height: 1.6;
+  }
+  .song-detail-notes:focus { outline: 2px solid var(--theme-primary, #6c8fc7); outline-offset: 1px; }
+  .song-detail-notes-hint { display: block; margin-top: 0.35rem; color: var(--theme-muted, #7a8ba8); font-size: 0.72rem; }
   .song-detail-save {
     min-height: 42px; padding: 0 1rem; border: 0; border-radius: 10px;
     background: var(--theme-primary, #6c8fc7); color: #fff;
@@ -61,8 +78,83 @@
     background: var(--theme-primary-soft, #f3f6fb); text-align: center;
   }
   .song-detail-watch { display: inline-block; margin: 0.8rem; color: var(--theme-primary-dark, #4a6a94); }
-  body.is-song-detail .app,
   body.is-song-detail #goBtn { display: none; }
+  body.is-listen-mode .app,
+  body.is-listen-mode #songDetailView,
+  body.is-listen-mode .sidebar,
+  body.is-listen-mode .sidebar-backdrop,
+  body.is-listen-mode #goBtn { display: none !important; }
+  .listen-page {
+    position: relative; z-index: 1; width: min(1050px, 100%);
+    margin: clamp(1rem, 5vh, 3rem) auto; padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--theme-border, #cdd9ea); border-radius: 20px;
+    background: var(--theme-primary-tint, #fff);
+    box-shadow: 0 12px 36px var(--theme-shadow, rgba(59,85,120,0.12));
+  }
+  .listen-page[hidden] { display: none; }
+  .listen-back {
+    display: inline-flex; margin-bottom: 0.8rem; color: var(--theme-secondary-text, #4a6a94);
+    font-weight: 700; text-decoration: none;
+  }
+  .listen-back:hover { color: var(--theme-primary-dark, #4a6a94); }
+  .listen-page h1 { color: var(--theme-heading, #3b5578); font-size: clamp(1.35rem, 4vw, 2rem); }
+  .listen-description { margin-top: 0.35rem; color: var(--theme-muted, #7a8ba8); }
+  .listen-controls {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 0.55rem; margin-top: 1.25rem;
+  }
+  .listen-url-group { display: flex; flex: 1 1 360px; flex-direction: column; gap: 0.35rem; }
+  .listen-url-group label { color: var(--theme-secondary-text, #4a6a94); font-size: 0.78rem; font-weight: 700; }
+  .listen-url-input,
+  .listen-search {
+    width: 100%; height: 40px; padding: 0 0.75rem;
+    border: 1px solid var(--theme-border, #cdd9ea); border-radius: 9px;
+    background: var(--theme-input, #fff); color: var(--theme-text, #2d3e5c); font: inherit;
+  }
+  .listen-url-input:focus,
+  .listen-search:focus { outline: 2px solid var(--theme-primary, #6c8fc7); outline-offset: 1px; }
+  .listen-load-btn,
+  .listen-add-btn {
+    min-height: 38px; padding: 0 0.85rem; border: 0; border-radius: 9px;
+    background: var(--theme-primary, #6c8fc7); color: #fff;
+    font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .listen-load-btn:disabled { opacity: 0.6; cursor: wait; }
+  .listen-tools {
+    display: flex; align-items: center; gap: 0.7rem; margin-top: 1rem;
+  }
+  .listen-search { flex: 1; min-width: 0; height: 36px; }
+  .listen-song-count { flex: 0 0 auto; color: var(--theme-muted, #7a8ba8); font-size: 0.78rem; }
+  .listen-status {
+    min-height: 1.4em; margin-top: 0.45rem; color: var(--theme-muted, #7a8ba8);
+    font-size: 0.82rem;
+  }
+  .listen-song-list {
+    max-height: min(62vh, 680px); overflow: auto; margin-top: 0.45rem;
+    padding: 0 0.3rem; list-style: none; border-top: 1px solid var(--theme-border-soft, #e4eaf3);
+  }
+  .listen-song-row {
+    display: flex; align-items: center; gap: 0.65rem; min-height: 46px; padding: 0.35rem 0.25rem;
+    border-bottom: 1px dashed var(--theme-border-soft, #e4eaf3);
+  }
+  .listen-song-number { flex: 0 0 2.2rem; color: var(--theme-muted, #7a8ba8); text-align: right; font-size: 0.78rem; }
+  .listen-song-title { flex: 1; min-width: 0; color: var(--theme-text, #2d3e5c); overflow-wrap: anywhere; }
+  .listen-song-artist { color: var(--theme-muted, #7a8ba8); font-size: 0.76rem; }
+  .listen-add-btn { min-height: 30px; padding: 0 0.65rem; }
+  .listen-add-btn:hover,
+  .listen-load-btn:hover { background: var(--theme-primary-dark, #4a6a94); }
+  .listen-empty { padding: 1.5rem 0.5rem; color: var(--theme-muted, #7a8ba8); text-align: center; }
+  body[data-theme] .listen-song-row { border-bottom-color: var(--theme-border-soft); }
+  body[data-theme] .listen-url-input,
+  body[data-theme] .listen-search { border-color: var(--theme-border); background: var(--theme-input); color: var(--theme-text); }
+  .sidebar-actions a.theme-toggle { text-decoration: none; }
+  @media (max-width: 560px) {
+    .listen-controls { align-items: stretch; }
+    .listen-load-btn { min-height: 40px; }
+    .listen-song-row { flex-wrap: wrap; gap: 0.35rem 0.55rem; padding: 0.55rem 0.25rem; }
+    .listen-song-title { flex-basis: calc(100% - 3rem); }
+    .listen-song-artist { margin-left: 2.75rem; }
+    .listen-add-btn { margin-left: auto; }
+  }
 
   .sticky-toolbar {
     position: sticky; top: 0; z-index: 60;
@@ -200,6 +292,31 @@
     padding-top: 0.85rem; border-top: 1px solid #e4eaf3;
   }
   .sidebar-actions .theme-toggle { flex: 1; justify-content: center; }
+  .sidebar-actions .listen-mode-link { flex: 1 1 100%; }
+  .sidebar-effect-switches {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    flex: 1 1 100%;
+  }
+  .sidebar-effect-switch {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; min-height: 40px; padding: 0.45rem 0.6rem;
+    border: 1px solid #dde6f2; border-radius: 10px;
+    background: #f5f8fc; color: #405d83; font: inherit;
+    cursor: pointer;
+  }
+  .sidebar-effect-switch span { font-size: 0.78rem; font-weight: 700; }
+  .sidebar-effect-switch .switch-dot {
+    position: relative; width: 34px; height: 20px; border-radius: 20px;
+    background: #cbd6e6; transition: background 150ms ease;
+  }
+  .sidebar-effect-switch .switch-dot::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(45,62,92,0.22);
+    transition: transform 150ms ease;
+  }
+  .sidebar-effect-switch[aria-checked="true"] .switch-dot { background: #6c8fc7; }
+  .sidebar-effect-switch[aria-checked="true"] .switch-dot::after { transform: translateX(14px); }
 
   /* ============ 表单面板 ============ */
   .form-panel {
@@ -224,6 +341,22 @@
   }
   .form-panel h2 .dot {
     width: 6px; height: 6px; border-radius: 50%; background: #6c8fc7;
+  }
+  .form-panel h2 {
+    justify-content: flex-start;
+  }
+  .selection-mode-switch {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    margin-left: auto; color: #7a8ba8; font-size: 0.68rem; font-weight: 700;
+  }
+  .selection-mode-switch button {
+    display: inline-flex; align-items: center; gap: 0.28rem;
+    height: 26px; padding: 0 0.55rem; border: 1px solid #cdd9ea;
+    border-radius: 20px; background: #fff; color: #4a6a94;
+    font: inherit; cursor: pointer;
+  }
+  .selection-mode-switch button[aria-checked="true"] {
+    border-color: #6c8fc7; background: #edf3fb; color: #557ba9;
   }
   .form-row {
     display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: flex-end;
@@ -254,6 +387,15 @@
     box-shadow: 0 0 0 3px rgba(208,82,82,0.12) !important;
   }
   .form-group input::placeholder { color: #a9b8ce; }
+  .form-group select {
+    width: 100%; height: 34px; padding: 0 0.6rem;
+    border: 1px solid #cdd9ea; border-radius: 8px;
+    background: #fafbfe; color: #2d3e5c; font: inherit; font-size: 0.85rem;
+  }
+  .form-group select:focus {
+    border-color: #6c8fc7; outline: none; background: #fff;
+    box-shadow: 0 0 0 3px rgba(108,143,199,0.12);
+  }
   
   /* 快捷下拉按钮 */
   .dropdown-btn {
@@ -306,6 +448,33 @@
   .btn-form.btn-secondary {
     border: 1px solid #cdd9ea;
   }
+  .batch-edit-panel {
+    display: none; align-items: end; flex-wrap: wrap; gap: 0.45rem;
+    margin-top: 0.45rem; padding-top: 0.45rem;
+    border-top: 1px solid #dde6f2;
+  }
+  .batch-edit-panel.show { display: flex; }
+  .batch-edit-count { flex: 1 1 100%; color: #7a8ba8; font-size: 0.72rem; font-weight: 700; }
+  .batch-edit-panel .batch-tags { flex: 2 1 220px; }
+  .batch-edit-panel .batch-mode { flex: 0 1 92px; }
+  .batch-edit-panel .batch-category { flex: 0 1 150px; }
+  .batch-edit-panel .batch-proficiency { flex: 0 1 150px; }
+  .batch-edit-actions { display: flex; gap: 0.35rem; align-items: center; }
+  .batch-select-all,
+  .batch-clear,
+  .batch-apply {
+    height: 34px; padding: 0 0.75rem; border-radius: 8px; border: 1px solid #cdd9ea;
+    background: #fff; color: #4a6a94; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .batch-apply { border: 0; background: #6c8fc7; color: #fff; }
+  .song-item.is-batch-selected { background: #edf3fb; }
+  .batch-selection-box {
+    position: fixed; z-index: 1200; border: 1px solid #6c8fc7;
+    background: rgba(108, 143, 199, 0.16); border-radius: 4px;
+    pointer-events: none;
+  }
+  body.is-admin-batch-dragging,
+  body.is-admin-batch-dragging * { cursor: crosshair !important; user-select: none !important; }
 
   /* ============ 搜索行 ============ */
   .search-row {
@@ -460,11 +629,20 @@
   /* ============ 分类瀑布流排版 ============ */
   .categories-container {
     column-count: 2;
+    gap: 1.1rem;
     column-gap: 1.1rem;
-    align-items: start;
+  }
+  body[data-song-layout="compact"] .categories-container {
+    column-count: 2;
+    column-gap: 0.65rem;
   }
   @media (max-width: 940px) {
     .categories-container { column-count: 1; }
+    body[data-song-layout="compact"] .categories-container { column-count: 2; }
+  }
+  @media (max-width: 560px) {
+    .categories-container,
+    body[data-song-layout="compact"] .categories-container { column-count: 1; }
   }
 
   .category-card {
@@ -473,8 +651,8 @@
     padding: 1.1rem 1.3rem 0.9rem 1.3rem;
     box-shadow: 0 2px 0 #d9e3f0, 0 4px 12px rgba(108,143,199,0.07);
     border: 2px dashed #c6d5e9;
-    break-inside: avoid;
     display: inline-block; width: 100%;
+    break-inside: avoid;
     margin-bottom: 1.1rem;
     container: category-card / inline-size;
   }
@@ -549,6 +727,10 @@
     max-width: 100%; word-break: break-word;
     min-height: 36px;
   }
+  .category-name-pill > span {
+    min-width: 0; max-width: 100%;
+    white-space: normal; overflow-wrap: anywhere;
+  }
   .category-name-pill::before {
     content: ''; width: 4px; height: 16px;
     background: #5a7db5; border-radius: 2px;
@@ -607,17 +789,6 @@
   /* ============ 歌曲列表 ============ */
   .song-list { list-style: none; padding: 0; margin: 0; }
   .song-list[hidden] { display: none !important; }
-  @container category-card (min-width: 620px) {
-    body[data-song-layout="double"] .song-list--two-columns {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 1.1rem;
-    }
-    body[data-song-layout="single"] .song-list--two-columns { display: block; }
-    body[data-song-layout="double"] .song-list--two-columns .song-item:last-child {
-      border-bottom: 1px dashed #dde6f2;
-    }
-  }
   .song-item {
     display: flex; align-items: center; gap: 0.6rem;
     padding: 0.55rem 0.3rem;
@@ -634,15 +805,23 @@
   body[data-theme] .song-item.is-spotlight { background: var(--theme-primary-soft); }
   .song-number {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 30px; flex: 0 0 30px;
+    width: 22px; height: 22px; flex: 0 0 22px;
     border: 0; border-radius: 50%; padding: 0;
     background: transparent; color: #8ba9d4;
-    font: 700 0.9rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font: 700 0.72rem/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-variant-numeric: tabular-nums; cursor: pointer;
     transition: background-color 140ms ease, color 140ms ease;
   }
-  .song-number:hover { background: #e8eff9; color: #4a6a94; }
-  .song-number:active { background: #dce7f5; }
+  .song-number:hover { filter: brightness(0.97); }
+  .song-number:active { filter: brightness(0.94); }
+  .song-number.proficiency-unmarked { background: transparent; color: transparent; cursor: pointer; }
+  .song-number.proficiency-unmarked:hover,
+  .song-number.proficiency-unmarked:active { background: transparent; filter: none; }
+  .song-number.proficiency-5 { background: rgba(155,163,173,0.48); color: #747d87; }
+  .song-number.proficiency-4 { background: rgba(220,100,100,0.22); color: #c45f5f; }
+  .song-number.proficiency-3 { background: rgba(85,166,111,0.22); color: #4e9565; }
+  .song-number.proficiency-2 { background: rgba(211,167,44,0.24); color: #a18127; }
+  .song-number.proficiency-1 { background: rgba(134,98,184,0.22); color: #7654a5; }
   .song-title {
     flex: 1; font-size: 0.92rem; color: #2d3e5c;
     font-weight: 500; line-height: 1.4; word-break: break-word; min-width: 0;
@@ -662,6 +841,54 @@
     opacity: 1;
   }
   .song-actions .icon-btn { width: 20px; height: 20px; }
+  body[data-song-layout="compact"] .category-card { padding: 0.75rem 0.85rem 0.65rem; }
+  body[data-song-layout="compact"] .category-header { margin-bottom: 0.55rem; }
+  body[data-song-layout="compact"] .category-name-pill { min-height: 30px; font-size: 0.88rem; }
+  body[data-song-layout="compact"] .category-name-pill {
+    width: fit-content;
+    max-width: calc(100% - 52px);
+    min-width: 0;
+  }
+  body[data-song-layout="compact"] .category-toggle.category-name-pill {
+    width: fit-content;
+    max-width: calc(100% - 52px);
+    min-height: 30px; height: auto;
+    flex: 0 1 auto;
+  }
+  body[data-song-layout="compact"] .category-toggle.category-name-pill > span {
+    flex: 0 1 auto; min-width: 0;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  body[data-song-layout="compact"] .category-header {
+    flex-wrap: nowrap;
+  }
+  body[data-song-layout="compact"] .category-actions {
+    flex: 0 0 auto;
+  }
+  body[data-song-layout="compact"] .category-count {
+    flex: 0 0 auto;
+  }
+  body[data-song-layout="compact"] .category-name-input {
+    max-width: calc(100% - 46px);
+  }
+  body[data-song-layout="compact"] .category-name-pill::before { height: 13px; }
+  body[data-song-layout="compact"] .category-count { font-size: 0.66rem; }
+  body[data-song-layout="compact"] .song-item { gap: 0.42rem; padding: 0.35rem 0.2rem; }
+  body[data-song-layout="compact"] .song-number { width: 20px; height: 20px; flex-basis: 20px; font-size: 0.68rem; }
+  body[data-song-layout="compact"] .song-title { font-size: 0.84rem; line-height: 1.28; }
+  body[data-song-layout="compact"] .song-tags { max-width: 34%; }
+  body[data-song-layout="compact"] .tag-pill { padding: 0.1rem 0.42rem; font-size: 0.62rem; }
+  @media (min-width: 561px) {
+    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.65rem;
+    }
+    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-item:nth-last-child(2),
+    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-item:last-child {
+      border-bottom: none;
+    }
+  }
 
   .empty-message {
     text-align: center;
@@ -756,6 +983,25 @@
     box-shadow: 0 3px 9px rgba(108,143,199,0.24);
   }
   .go-site-option:focus-visible { outline: 2px solid #4a6a94; outline-offset: 2px; }
+  .random-proficiency-settings {
+    border-top: 1px solid #e5ebf4; margin-top: 0.9rem; padding-top: 0.8rem;
+  }
+  .random-proficiency-options {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.1rem 0 0.4rem;
+  }
+  .random-proficiency-option {
+    min-height: 34px; padding: 0.3rem 0.7rem;
+    border: 1px solid #cdd9ea; border-radius: 20px;
+    background: #f8faff; color: #4a6a94;
+    font: inherit; font-size: 0.74rem; font-weight: 650; cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .random-proficiency-option:hover { border-color: #9bb5dc; }
+  .random-proficiency-option[aria-pressed="true"] {
+    color: #fff; border-color: #6c8fc7;
+    background: linear-gradient(135deg, #8ba9d4, #6c8fc7);
+  }
+  .random-proficiency-option:focus-visible { outline: 2px solid #4a6a94; outline-offset: 2px; }
   .go-shortcut-hint {
     display: block; margin: -0.45rem 0 0.8rem;
     color: #9aabc2; font-size: 0.68rem; line-height: 1.5;
@@ -965,6 +1211,12 @@
   }
   body[data-theme] .sidebar-header,
   body[data-theme] .sidebar-actions { border-color: var(--theme-border-soft, #e4eaf3); }
+  body[data-theme] .sidebar-effect-switch {
+    border-color: var(--theme-border); background: var(--theme-primary-soft); color: var(--theme-secondary-text);
+  }
+  body[data-theme] .sidebar-effect-switch[aria-checked="true"] .switch-dot {
+    background: var(--theme-primary);
+  }
   body[data-theme] .sidebar-title { color: var(--theme-heading, #3b5578); }
   body[data-theme] .sidebar-section-title { color: var(--theme-muted, #7a8ba8); }
   body[data-theme] .sidebar-toggle,
@@ -998,16 +1250,22 @@
   body[data-theme] .empty-message,
   body[data-theme] .modal { background-color: #fff; }
   body[data-theme] .form-panel.show { border-color: var(--theme-border-soft); box-shadow: 0 2px 8px var(--theme-shadow); }
+  body[data-theme] .batch-edit-panel { border-top-color: var(--theme-border-soft); }
+  body[data-theme] .batch-edit-count { color: var(--theme-muted); }
+  body[data-theme] .batch-select-all,
+  body[data-theme] .batch-clear { color: var(--theme-secondary-text); border-color: var(--theme-border); background: #fff; }
   body[data-theme] .form-panel h2,
   body[data-theme] .modal code { color: var(--theme-secondary-text); }
   body[data-theme] .form-panel h2 .dot { background: var(--theme-primary); }
   body[data-theme] .form-group label,
   body[data-theme] .modal p { color: var(--theme-muted); }
   body[data-theme] .form-group input,
+  body[data-theme] .form-group select,
   body[data-theme] .modal input {
     color: var(--theme-text); border-color: var(--theme-border); background: var(--theme-input);
   }
   body[data-theme] .form-group input:focus,
+  body[data-theme] .form-group select:focus,
   body[data-theme] .modal input:focus,
   body[data-theme] .modal select:focus {
     border-color: var(--theme-primary); background: #fff; box-shadow: 0 0 0 3px var(--theme-shadow);
@@ -1016,6 +1274,13 @@
     color: var(--theme-text); border-color: var(--theme-border); background: var(--theme-input);
   }
   body[data-theme] .modal-label { color: var(--theme-muted); }
+  body[data-theme] .random-proficiency-option {
+    border-color: var(--theme-border); background: var(--theme-primary-tint); color: var(--theme-secondary-text);
+  }
+  body[data-theme] .random-proficiency-option[aria-pressed="true"] {
+    border-color: var(--theme-primary); color: #fff;
+    background: linear-gradient(135deg, var(--theme-primary-light), var(--theme-primary));
+  }
   body[data-theme] .auth-settings { border-color: var(--theme-border-soft); }
   body[data-theme] .auth-status { color: var(--theme-muted); }
   body[data-theme] .go-shortcut-hint { color: var(--theme-muted); }
@@ -1067,12 +1332,22 @@
   body[data-theme] .icon-btn { color: var(--theme-placeholder); }
   body[data-theme] .icon-btn:hover { color: var(--theme-secondary-text); background: var(--theme-primary-soft); }
   body[data-theme] .song-item { border-bottom-color: var(--theme-border-soft); }
+  body[data-theme] .song-item.is-batch-selected { background: var(--theme-primary-soft); }
   body[data-theme] .song-item:hover,
   body[data-theme] .song-item.is-selected { background: var(--theme-row-hover); }
   body[data-theme] .song-item:active { background: var(--theme-primary-soft); }
   body[data-theme] .song-number { color: var(--theme-number); }
-  body[data-theme] .song-number:hover { background: var(--theme-primary-tint); color: var(--theme-primary-dark); }
-  body[data-theme] .song-number:active { background: var(--theme-primary-selected); }
+  body[data-theme] .song-number:hover { filter: brightness(0.97); }
+  body[data-theme] .song-number:active { filter: brightness(0.94); }
+  body[data-theme] .song-number.proficiency-unmarked { background: transparent; color: var(--theme-number); }
+  body[data-theme] .song-number.proficiency-unmarked { color: transparent; }
+  body[data-theme] .song-number.proficiency-unmarked:hover,
+  body[data-theme] .song-number.proficiency-unmarked:active { background: transparent; filter: none; }
+  body[data-theme] .song-number.proficiency-5 { background: rgba(155,163,173,0.48); color: #747d87; }
+  body[data-theme] .song-number.proficiency-4 { background: rgba(220,100,100,0.22); color: #c45f5f; }
+  body[data-theme] .song-number.proficiency-3 { background: rgba(85,166,111,0.22); color: #4e9565; }
+  body[data-theme] .song-number.proficiency-2 { background: rgba(211,167,44,0.24); color: #a18127; }
+  body[data-theme] .song-number.proficiency-1 { background: rgba(134,98,184,0.22); color: #7654a5; }
   body[data-theme] .tag-pill { background: var(--theme-primary-tint); color: var(--theme-primary); }
   body[data-theme] .no-tag,
   body[data-theme] .empty-message,
@@ -1174,17 +1449,22 @@
 </head>
 <body>
 <div class="sakura-layer" id="sakuraBackground" aria-hidden="true"></div>
-<main class="song-detail" id="songDetailView" hidden>
+<button class="song-detail-backdrop" id="songDetailBackdrop" type="button" aria-label="关闭歌曲详情" tabindex="-1"></button>
+<main class="song-detail" id="songDetailView" role="dialog" aria-modal="true" aria-label="歌曲详情" hidden>
   <a class="song-detail-back" id="songDetailBack" href="./index.html">← 返回歌单</a>
-  <h1 id="songDetailTitle">歌曲 MV</h1>
+  <h1 id="songDetailTitle">歌曲详情</h1>
   <p class="song-detail-category" id="songDetailCategory"></p>
-  <section class="song-detail-editor" aria-label="歌曲 MV 地址">
+  <section class="song-detail-editor" aria-label="歌曲详情">
     <label for="songDetailUrl">Bilibili / YouTube / niconico 视频网址</label>
     <div class="song-detail-url-row">
       <input class="song-detail-url" id="songDetailUrl" type="url" inputmode="url"
              placeholder="粘贴视频播放页网址" autocomplete="url">
-      <button class="song-detail-save" id="songDetailSave" type="button">保存 MV</button>
+      <button class="song-detail-save" id="songDetailSave" type="button">保存详情</button>
     </div>
+    <label class="song-detail-notes-label" for="songDetailNotes">歌曲备注</label>
+    <textarea class="song-detail-notes" id="songDetailNotes" rows="3" maxlength="2000"
+              placeholder="记录心情、版本或想说的话"></textarea>
+    <small class="song-detail-notes-hint">备注通常不参与筛选或随机，只用于记录。</small>
     <p class="song-detail-status" id="songDetailStatus" role="status" aria-live="polite"></p>
   </section>
   <section class="song-detail-player" id="songDetailPlayer" aria-label="MV 播放器"></section>
@@ -1200,6 +1480,19 @@
     <div class="sidebar-categories" id="sidebarCategories"></div>
   </nav>
   <div class="sidebar-actions">
+    <a class="theme-toggle listen-mode-link" href="./index.html?mode=listen" title="进入听歌模式">
+      <span>🎧进入听歌模式</span>
+    </a>
+    <div class="sidebar-effect-switches">
+      <button class="sidebar-effect-switch" id="songLayoutToggleBtn" type="button" role="switch"
+              aria-checked="false" aria-labelledby="sidebarLayoutLabel">
+        <span id="sidebarLayoutLabel">紧凑模式</span><span class="switch-dot" aria-hidden="true"></span>
+      </button>
+      <button class="sidebar-effect-switch" id="sakuraToggleBtn" type="button" role="switch"
+              aria-checked="true" aria-labelledby="sidebarSakuraLabel">
+        <span id="sidebarSakuraLabel">樱花特效</span><span class="switch-dot" aria-hidden="true"></span>
+      </button>
+    </div>
     <button class="theme-toggle" id="goSettingsBtn" type="button" title="设置与登录">
       <span>⚙️设置</span>
     </button>
@@ -1208,6 +1501,26 @@
     </button>
   </div>
 </aside>
+<main class="listen-page" id="listenView" hidden>
+  <a class="listen-back" href="./index.html">← 返回歌单</a>
+  <h1 id="listenPlaylistTitle">听歌模式</h1>
+  <p class="listen-description">浏览网易云歌单，选择歌曲后会带回主歌单的添加表单，不会自动保存。</p>
+  <div class="listen-controls">
+    <div class="listen-url-group">
+      <label for="listenPlaylistInput">网易云音乐歌单链接</label>
+      <input class="listen-url-input" id="listenPlaylistInput" type="url"
+             value="https://music.163.com/playlist?id=945411519"
+             placeholder="粘贴网易云音乐歌单链接">
+    </div>
+    <button class="listen-load-btn" id="listenLoadBtn" type="button">加载歌单</button>
+  </div>
+  <div class="listen-tools">
+    <input class="listen-search" id="listenSearch" type="search" placeholder="搜索歌名或歌手" autocomplete="off">
+    <span class="listen-song-count" id="listenSongCount"></span>
+  </div>
+  <p class="listen-status" id="listenStatus" role="status" aria-live="polite"></p>
+  <ul class="listen-song-list" id="listenSongs"></ul>
+</main>
 <div class="app">
   <div class="sticky-toolbar">
   <div class="topbar">
@@ -1224,7 +1537,14 @@
   <!-- 管理员表单 -->
   <div class="form-panel" id="formPanel" inert aria-hidden="true">
     <div class="form-panel-content">
-      <h2><span class="dot"></span><span id="formTitle">添加新歌</span></h2>
+      <h2>
+        <span class="dot"></span><span id="formTitle">添加新歌</span>
+        <span class="selection-mode-switch" id="selectionModeSwitch" hidden>
+          <button type="button" id="selectionModeToggle" role="switch" aria-checked="false" title="切换单选或多选">
+            <span id="selectionModeLabel">单选</span>
+          </button>
+        </span>
+      </h2>
       <div class="form-row">
         <div class="form-group title">
           <div class="input-wrapper">
@@ -1246,9 +1566,58 @@
           </div>
           <div class="quick-panel" id="tagsQuickPanel"></div>
         </div>
+        <div class="form-group">
+          <label for="proficiencyInput">熟练度</label>
+          <select id="proficiencyInput" aria-label="熟练度">
+            <option value="">未标记</option>
+            <option value="5" selected>5.还没学会</option>
+            <option value="4">4.待学</option>
+            <option value="3">3.能唱</option>
+            <option value="2">2.熟练</option>
+            <option value="1">1.专精</option>
+          </select>
+        </div>
         <div class="form-buttons">
           <button class="btn-form btn-primary" id="saveBtn">保存</button>
           <button class="btn-form btn-secondary" id="cancelBtn" style="display:none;">取消</button>
+        </div>
+      </div>
+      <div class="batch-edit-panel" id="batchEditPanel" aria-label="批量编辑选中曲目">
+        <div class="batch-edit-count" id="batchEditCount">已选择 0 首</div>
+        <div class="form-group batch-mode">
+          <label for="batchTagMode">标签操作</label>
+          <select id="batchTagMode" aria-label="标签操作">
+            <option value="replace">替换</option>
+            <option value="append" selected>追加</option>
+            <option value="remove">移除</option>
+          </select>
+        </div>
+        <div class="form-group batch-tags">
+          <label for="batchTagsInput">标签（逗号分隔）</label>
+          <input type="text" id="batchTagsInput" placeholder="标签" aria-label="批量标签" autocomplete="off">
+        </div>
+        <div class="form-group batch-category">
+          <label for="batchCategoryInput">分类</label>
+          <select id="batchCategoryInput" aria-label="批量分类">
+            <option value="">保持不变</option>
+            <option value="__UNCATEGORIZED__">未分类</option>
+          </select>
+        </div>
+        <div class="form-group batch-proficiency">
+          <label for="batchProficiencyInput">熟练度</label>
+          <select id="batchProficiencyInput" aria-label="批量熟练度">
+            <option value="">保持不变</option>
+            <option value="5">5.还没学会</option>
+            <option value="4">4.待学</option>
+            <option value="3">3.能唱</option>
+            <option value="2">2.熟练</option>
+            <option value="1">1.专精</option>
+          </select>
+        </div>
+        <div class="batch-edit-actions">
+          <button class="batch-select-all" id="batchSelectAll" type="button">全选当前</button>
+          <button class="batch-clear" id="batchClear" type="button">取消选择</button>
+          <button class="batch-apply" id="batchApply" type="button">应用修改</button>
         </div>
       </div>
     </div>
@@ -1304,6 +1673,17 @@
     <label class="modal-label" for="goSearchTemplateInput">搜索词模板</label>
     <input type="text" id="goSearchTemplateInput" maxlength="200" autocomplete="off">
     <small class="go-shortcut-hint">每个网站的模板分别保存，互不影响。</small>
+    <div class="random-proficiency-settings">
+      <span class="modal-label">随机选曲熟练度</span>
+      <div class="random-proficiency-options" id="randomProficiencyOptions" role="group" aria-label="随机选曲熟练度">
+        <button class="random-proficiency-option" type="button" data-level="1" aria-pressed="true">1.专精</button>
+        <button class="random-proficiency-option" type="button" data-level="2" aria-pressed="true">2.熟练</button>
+        <button class="random-proficiency-option" type="button" data-level="3" aria-pressed="true">3.能唱</button>
+        <button class="random-proficiency-option" type="button" data-level="4" aria-pressed="false">4.待学</button>
+        <button class="random-proficiency-option" type="button" data-level="5" aria-pressed="false">5.还没学会</button>
+      </div>
+      <small class="csv-hint">默认包含 1、2、3；未标记熟练度的歌曲不会参与随机。至少保留一档。</small>
+    </div>
     <div class="csv-settings">
       <span class="modal-label">歌单 CSV</span>
       <div class="csv-actions">
@@ -1312,22 +1692,6 @@
         <input id="importCsvInput" type="file" accept=".csv,text/csv" hidden>
       </div>
       <small class="csv-hint">导入需要管理模式，会确认后替换当前歌单并同步到云端。</small>
-    </div>
-    <div class="effect-settings layout-settings">
-      <div class="effect-settings-copy">
-        <span class="modal-label" id="songLayoutToggleLabel">歌曲列表双列显示</span>
-        <small class="effect-hint">关闭后每个分类显示为单列</small>
-      </div>
-      <button class="switch" id="songLayoutToggleBtn" type="button" role="switch"
-              aria-checked="true" aria-labelledby="songLayoutToggleLabel"></button>
-    </div>
-    <div class="effect-settings">
-      <div class="effect-settings-copy">
-        <span class="modal-label" id="sakuraToggleLabel">樱花特效</span>
-        <small class="effect-hint">页面飘落的樱花花瓣</small>
-      </div>
-      <button class="switch" id="sakuraToggleBtn" type="button" role="switch"
-              aria-checked="true" aria-labelledby="sakuraToggleLabel"></button>
     </div>
   </div>
 </div>
@@ -1345,14 +1709,28 @@
   };
 
   const UNCATEGORIZED = '未分类';
+  const PROFICIENCY_LEVELS = [
+    { value: 5, label: '还没学会' },
+    { value: 4, label: '待学' },
+    { value: 3, label: '能唱' },
+    { value: 2, label: '熟练' },
+    { value: 1, label: '专精' },
+  ];
   const PAGE_TITLE = document.title;
-  let songDetailId = new URLSearchParams(window.location.search).get('song');
+  const pageParams = new URLSearchParams(window.location.search);
+  const isListenMode = pageParams.get('mode') === 'listen';
+  let pendingSongTitle = pageParams.get('addSong') || '';
+  let songDetailId = pageParams.get('song');
   let songDetailHistoryEntry = false;
   const TOKEN_KEY = 'gh_gist_token';
   const THEME_KEY = 'song_list_theme';
   const SAKURA_KEY = 'song_list_sakura_enabled';
   const GO_SETTINGS_KEY = 'song_list_go_settings';
   const SONG_LAYOUT_KEY = 'song_list_layout';
+  const RANDOM_PROFICIENCY_KEY = 'song_list_random_proficiency';
+  const DEFAULT_RANDOM_PROFICIENCY_LEVELS = [1, 2, 3];
+  const NETEASE_LISTEN_CACHE_KEY = 'song_list_netease_listen_cache';
+  const SONGS_CACHE_KEY = 'song_list_songs_cache';
   const GO_SITES = ['bilibili', 'youtube', 'niconico', 'google'];
   const DEFAULT_SEARCH_TEMPLATES = {
     bilibili: '{song} 卡拉ok',
@@ -1368,6 +1746,7 @@
 
   // ---------- 状态 ----------
   let songs = [];
+  let netEaseSongs = [];
   let isAdmin = false;
   let currentSearch = '';
   let selectedTags = new Set();
@@ -1383,11 +1762,17 @@
   let sakuraResizeHandler = null;
   let isEditingTags = false;
   let filterTransitionTimer = 0;
+  const randomProficiencyLevels = new Set(DEFAULT_RANDOM_PROFICIENCY_LEVELS);
+  const batchSelectedIds = new Set();
+  let batchDrag = null;
+  let suppressBatchClick = false;
+  let batchSelectionMode = false;
 
   const SORT_MODES = [
     { id: 'default', label: '默认' },
     { id: 'title', label: '歌名' },
     { id: 'tag', label: '标签' },
+    { id: 'proficiency', label: '熟练度' },
   ];
   let sortMode = 'default';
 
@@ -1395,13 +1780,23 @@
   const $ = id => document.getElementById(id);
   const categoriesGrid = $('categoriesGrid');
   const songDetailView = $('songDetailView');
+  const songDetailBackdrop = $('songDetailBackdrop');
   const songDetailBack = $('songDetailBack');
   const songDetailTitle = $('songDetailTitle');
   const songDetailCategory = $('songDetailCategory');
   const songDetailUrl = $('songDetailUrl');
+  const songDetailNotes = $('songDetailNotes');
   const songDetailSave = $('songDetailSave');
   const songDetailStatus = $('songDetailStatus');
   const songDetailPlayer = $('songDetailPlayer');
+  const listenView = $('listenView');
+  const listenPlaylistTitle = $('listenPlaylistTitle');
+  const listenPlaylistInput = $('listenPlaylistInput');
+  const listenLoadBtn = $('listenLoadBtn');
+  const listenSearch = $('listenSearch');
+  const listenSongCount = $('listenSongCount');
+  const listenStatus = $('listenStatus');
+  const listenSongsEl = $('listenSongs');
   const sidebar = $('sidebar');
   const sidebarBackdrop = $('sidebarBackdrop');
   const sidebarToggleBtn = $('sidebarToggleBtn');
@@ -1416,6 +1811,7 @@
   const toastEl = $('toast');
   const formPanel = $('formPanel');
   const formPanelContent = formPanel.querySelector('.form-panel-content');
+  const formRow = formPanelContent.querySelector('.form-row');
   let formPanelAnimation = null;
   let formPanelRevealTimer = 0;
   let formPanelViewportFrame = 0;
@@ -1425,14 +1821,28 @@
   const titleClearBtn = $('titleClearBtn');
   const tagsInput = $('tagsInput');
   const categoryInput = $('categoryInput');
+  const proficiencyInput = $('proficiencyInput');
   const saveBtn = $('saveBtn');
   const cancelBtn = $('cancelBtn');
+  const batchEditPanel = $('batchEditPanel');
+  const batchEditCount = $('batchEditCount');
+  const batchTagMode = $('batchTagMode');
+  const batchTagsInput = $('batchTagsInput');
+  const batchCategoryInput = $('batchCategoryInput');
+  const batchProficiencyInput = $('batchProficiencyInput');
+  const batchSelectAll = $('batchSelectAll');
+  const batchClear = $('batchClear');
+  const batchApply = $('batchApply');
+  const selectionModeSwitch = $('selectionModeSwitch');
+  const selectionModeToggle = $('selectionModeToggle');
+  const selectionModeLabel = $('selectionModeLabel');
   const tagFilterRow = $('tagFilterRow');
   const avatarEntry = document.querySelector('.topbar-avatar');
   const themeToggleBtn = $('themeToggleBtn');
   const goSettingsBtn = $('goSettingsBtn');
   const goSettingsModal = $('goSettingsModal');
   const goSiteOptions = $('goSiteOptions');
+  const randomProficiencyOptions = $('randomProficiencyOptions');
   const goSiteCaption = $('goSiteCaption');
   const goSearchTemplateInput = $('goSearchTemplateInput');
   const goSettingsCloseBtn = $('goSettingsCloseBtn');
@@ -1468,6 +1878,29 @@
   const GH_API = 'https://api.github.com';
   const isConfigured = () => CONFIG.GIST_ID && !CONFIG.GIST_ID.startsWith('PASTE');
 
+  function readCachedSongs() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(SONGS_CACHE_KEY) || 'null');
+      if (!cached || cached.gistId !== CONFIG.GIST_ID || !Array.isArray(cached.songs)) return null;
+      return cached.songs;
+    } catch (error) {
+      console.warn('无法读取本机歌单缓存', error);
+      return null;
+    }
+  }
+
+  function writeCachedSongs(list) {
+    try {
+      localStorage.setItem(SONGS_CACHE_KEY, JSON.stringify({
+        gistId: CONFIG.GIST_ID,
+        savedAt: Date.now(),
+        songs: list,
+      }));
+    } catch (error) {
+      console.warn('无法保存本机歌单缓存', error);
+    }
+  }
+
   async function fetchGist() {
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (token) headers['Authorization'] = `token ${token}`;
@@ -1480,7 +1913,10 @@
     if (!content && file.raw_url) {
       content = await (await fetch(file.raw_url)).text();
     }
-    return JSON.parse(content || '[]');
+    const parsed = JSON.parse(content || '[]');
+    if (!Array.isArray(parsed)) throw new Error(`${CONFIG.FILE_NAME} 格式无效`);
+    writeCachedSongs(parsed);
+    return parsed;
   }
 
   async function updateGist(newSongs) {
@@ -1503,6 +1939,7 @@
       const err = await res.text();
       throw new Error(`写入失败 ${res.status}: ${err}`);
     }
+    writeCachedSongs(newSongs);
   }
 
   // ============================================================
@@ -1523,6 +1960,296 @@
     d.textContent = t;
     return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function parseNetEasePlaylistId(value) {
+    const input = value.trim();
+    if (/^\d+$/.test(input)) return input;
+    let url;
+    try {
+      url = new URL(input);
+    } catch {
+      throw new Error('请输入有效的网易云音乐歌单链接。');
+    }
+    if (!['music.163.com', 'www.music.163.com', 'y.music.163.com'].includes(url.hostname)) {
+      throw new Error('请使用 music.163.com 的歌单链接。');
+    }
+    const hashQuery = url.hash.includes('?') ? url.hash.slice(url.hash.indexOf('?') + 1) : '';
+    const id = url.searchParams.get('id') || new URLSearchParams(hashQuery).get('id');
+    if (!id || !/^\d+$/.test(id)) throw new Error('链接中没有有效的歌单 ID。');
+    return id;
+  }
+  async function fetchNetEaseJson(url) {
+    let response;
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await fetch(url);
+        if (response.ok) break;
+        lastError = new Error(`网易云音乐请求失败：HTTP ${response.status}`);
+        if (response.status !== 429 && response.status < 500) throw lastError;
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        lastError = error;
+      }
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+    }
+    if (!response?.ok) throw lastError || new Error('网易云音乐请求失败。');
+    const data = await response.json();
+    if (data.code !== 200) throw new Error(data.msg || `网易云音乐返回错误（${data.code}）`);
+    return data;
+  }
+  async function fetchOfficialNetEasePlaylist(playlistId) {
+    const detail = await fetchNetEaseJson(
+      `https://music.163.com/api/v6/playlist/detail?id=${encodeURIComponent(playlistId)}`
+    );
+    const playlist = detail.playlist;
+    if (!playlist) throw new Error('网易云音乐没有返回歌单信息。');
+    const trackIds = Array.isArray(playlist.trackIds)
+      ? playlist.trackIds.map(track => String(track.id ?? track)).filter(id => /^\d+$/.test(id))
+      : [];
+    let playlistSongs;
+    if (!trackIds.length) {
+      const tracks = Array.isArray(playlist.tracks) ? playlist.tracks : [];
+      if (Number(playlist.trackCount) > tracks.length) {
+        throw new Error('网易云音乐没有返回完整曲目列表，请检查歌单是否公开后重试。');
+      }
+      playlistSongs = tracks.map(track => ({
+        title: track.name,
+        artist: (track.ar || track.artists || []).map(artist => artist.name).filter(Boolean).join(' / '),
+      }));
+    } else {
+      const tracksById = new Map();
+      const batchSize = 100;
+      const concurrentBatches = 4;
+      for (let offset = 0; offset < trackIds.length; offset += batchSize * concurrentBatches) {
+        const batchOffsets = Array.from(
+          { length: Math.min(concurrentBatches, Math.ceil((trackIds.length - offset) / batchSize)) },
+          (_, index) => offset + index * batchSize
+        );
+        const batches = await Promise.all(batchOffsets.map(async batchOffset => {
+          const ids = trackIds.slice(batchOffset, batchOffset + batchSize);
+          const query = new URLSearchParams({ ids: JSON.stringify(ids) });
+          const data = await fetchNetEaseJson(`https://music.163.com/api/song/detail?${query}`);
+          if (!Array.isArray(data.songs)) throw new Error('网易云音乐返回的歌曲数据格式无效。');
+          return data.songs;
+        }));
+        batches.flat().forEach(track => tracksById.set(String(track.id), track));
+      }
+      const missingIds = trackIds.filter(id => !tracksById.has(id));
+      if (missingIds.length) {
+        throw new Error(`网易云音乐有 ${missingIds.length} 首歌曲暂时无法读取。`);
+      }
+      playlistSongs = trackIds.map(id => {
+        const track = tracksById.get(id);
+        return {
+          title: track.name,
+          artist: (track.ar || track.artists || []).map(artist => artist.name).filter(Boolean).join(' / '),
+        };
+      });
+    }
+    return {
+      name: playlist.name || '听歌模式',
+      expectedCount: Number(playlist.trackCount),
+      songs: playlistSongs,
+    };
+  }
+  async function fetchMetingPlaylist(playlistId) {
+    const query = new URLSearchParams({ server: 'netease', type: 'playlist', id: playlistId });
+    const response = await fetch(`https://api.injahow.cn/meting/?${query}`);
+    if (!response.ok) throw new Error(`备用接口请求失败：HTTP ${response.status}`);
+    const tracks = await response.json();
+    if (!Array.isArray(tracks) || !tracks.length) throw new Error('备用接口没有返回歌曲。');
+    const playlistSongs = tracks.map(track => ({
+      title: track.name,
+      artist: track.artist || '',
+    }));
+    if (playlistSongs.some(song => typeof song.title !== 'string' || !song.title)) {
+      throw new Error('备用接口返回的歌曲数据格式无效。');
+    }
+    return playlistSongs;
+  }
+  async function fetchMirrorPlaylist(playlistId) {
+    const detailResponse = await fetch(
+      `https://net-music-api.vercel.app/playlist/detail?id=${encodeURIComponent(playlistId)}`
+    );
+    if (!detailResponse.ok) throw new Error(`歌单接口请求失败：HTTP ${detailResponse.status}`);
+    const detail = await detailResponse.json();
+    if (detail.code !== 200 || !detail.playlist) {
+      throw new Error(detail.msg || `歌单接口返回错误（${detail.code}）`);
+    }
+    const playlist = detail.playlist;
+    const trackIds = Array.isArray(playlist.trackIds)
+      ? playlist.trackIds.map(track => String(track.id ?? track)).filter(id => /^\d+$/.test(id))
+      : [];
+    if (!trackIds.length) throw new Error('歌单接口没有返回曲目列表。');
+
+    const tracksById = new Map();
+    const batchSize = 100;
+    for (let offset = 0; offset < trackIds.length; offset += batchSize) {
+      const ids = trackIds.slice(offset, offset + batchSize).join(',');
+      const response = await fetch(
+        `https://net-music-api.vercel.app/song/detail?ids=${encodeURIComponent(ids)}`
+      );
+      if (!response.ok) throw new Error(`歌曲接口请求失败：HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.code !== 200 || !Array.isArray(data.songs)) {
+        throw new Error(data.msg || `歌曲接口返回错误（${data.code}）`);
+      }
+      data.songs.forEach(track => tracksById.set(String(track.id), track));
+    }
+
+    const playlistSongs = trackIds.map(id => {
+      const track = tracksById.get(id);
+      if (!track) return null;
+      return {
+        title: track.name,
+        artist: (track.ar || track.artists || []).map(artist => artist.name).filter(Boolean).join(' / '),
+      };
+    }).filter(song => song && typeof song.title === 'string' && song.title);
+    return {
+      name: playlist.name || '网易云歌单',
+      expectedCount: Number(playlist.trackCount),
+      songs: playlistSongs,
+      source: '完整歌单接口',
+    };
+  }
+  function getCachedListenPlaylist(playlistId) {
+    try {
+      const cache = JSON.parse(sessionStorage.getItem(NETEASE_LISTEN_CACHE_KEY) || 'null');
+      if (!cache || cache.playlistId !== playlistId || !Array.isArray(cache.songs) || !cache.songs.length) {
+        return null;
+      }
+      return cache;
+    } catch (error) {
+      console.warn('无法读取听歌模式缓存', error);
+      return null;
+    }
+  }
+  function saveCachedListenPlaylist(playlistId, playlistName, expectedCount, songs, source) {
+    try {
+      sessionStorage.setItem(NETEASE_LISTEN_CACHE_KEY, JSON.stringify({
+        playlistId,
+        name: playlistName,
+        expectedCount,
+        songs,
+        source,
+        cachedAt: Date.now(),
+      }));
+    } catch (error) {
+      console.warn('无法保存听歌模式缓存', error);
+    }
+  }
+  function renderListenSongs() {
+    const keyword = listenSearch.value.trim().toLowerCase();
+    const filtered = netEaseSongs.reduce((result, song, index) => {
+      if (!keyword || `${song.title} ${song.artist}`.toLowerCase().includes(keyword)) {
+        result.push({ song, index });
+      }
+      return result;
+    }, []);
+    listenSongCount.textContent = keyword
+      ? `${filtered.length} / ${netEaseSongs.length} 首`
+      : `${netEaseSongs.length} 首`;
+    if (!filtered.length) {
+      listenSongsEl.innerHTML = '<li class="listen-empty">没有找到匹配的歌曲</li>';
+      return;
+    }
+    listenSongsEl.innerHTML = filtered.map(({ song, index }) => `
+      <li class="listen-song-row">
+        <span class="listen-song-number">${index + 1}.</span>
+        <span class="listen-song-title">${escapeHtml(song.title)}</span>
+        ${song.artist ? `<span class="listen-song-artist">${escapeHtml(song.artist)}</span>` : ''}
+        <button class="listen-add-btn" type="button" data-song-title="${escapeHtml(song.title)}"
+                aria-label="将《${escapeHtml(song.title)}》带回添加表单">＋ 加入我的歌单</button>
+      </li>
+    `).join('');
+  }
+  async function loadNetEasePlaylist(forceRefresh = false) {
+    listenLoadBtn.disabled = true;
+    listenStatus.textContent = '正在读取歌单...';
+    listenSongsEl.innerHTML = '';
+    netEaseSongs = [];
+    listenSongCount.textContent = '';
+    try {
+      const playlistId = parseNetEasePlaylistId(listenPlaylistInput.value);
+      if (!forceRefresh) {
+        const cached = getCachedListenPlaylist(playlistId);
+        if (cached) {
+          netEaseSongs = cached.songs;
+          listenPlaylistTitle.textContent = cached.name || '听歌模式';
+          document.title = `${cached.name || '听歌模式'} · 听歌模式`;
+          listenStatus.textContent = `已使用缓存，共 ${netEaseSongs.length} 首歌曲。`;
+          renderListenSongs();
+          listenLoadBtn.disabled = false;
+          return;
+        }
+      }
+      let playlistName;
+      let expectedCount = 0;
+      let usedFallback = false;
+      let source = '';
+      try {
+        const playlist = await fetchMirrorPlaylist(playlistId);
+        playlistName = playlist.name;
+        expectedCount = playlist.expectedCount;
+        netEaseSongs = playlist.songs;
+        source = playlist.source;
+      } catch (primaryError) {
+        console.warn('完整歌单接口不可用，尝试其他接口', primaryError);
+        try {
+          const playlist = await fetchOfficialNetEasePlaylist(playlistId);
+          playlistName = playlist.name;
+          expectedCount = playlist.expectedCount;
+          netEaseSongs = playlist.songs;
+          source = '网易云直连';
+        } catch (secondaryError) {
+          console.warn('网易云音乐直连接口不可用，尝试1000首备用接口', secondaryError);
+          try {
+            netEaseSongs = await fetchMetingPlaylist(playlistId);
+            playlistName = '网易云歌单（备用读取）';
+            usedFallback = true;
+            source = '1000首备用接口';
+          } catch (fallbackError) {
+            throw new Error(`所有接口均不可用：${primaryError.message}；${secondaryError.message}；${fallbackError.message}`);
+          }
+        }
+      }
+      if (netEaseSongs.some(song => typeof song.title !== 'string' || !song.title)) {
+        throw new Error('网易云音乐返回了无效的歌曲名称。');
+      }
+      saveCachedListenPlaylist(playlistId, playlistName, expectedCount, netEaseSongs, source);
+      listenPlaylistTitle.textContent = playlistName;
+      document.title = `${playlistName} · 听歌模式`;
+      const countNote = usedFallback
+        ? '（备用接口最多返回 1000 首，长歌单可能不完整）'
+        : Number.isInteger(expectedCount) && expectedCount !== netEaseSongs.length
+          ? `（网易云标注 ${expectedCount} 首）`
+          : '';
+      listenStatus.textContent = `${usedFallback ? '备用接口加载完成' : '加载完成'}，共 ${netEaseSongs.length} 首歌曲${countNote}。`;
+      renderListenSongs();
+    } catch (error) {
+      console.error(error);
+      listenPlaylistTitle.textContent = '听歌模式';
+      document.title = '听歌模式';
+      listenStatus.textContent = `加载失败：${error.message}`;
+      listenSongsEl.innerHTML = '<li class="listen-empty">请检查歌单链接或稍后重试</li>';
+    } finally {
+      listenLoadBtn.disabled = false;
+    }
+  }
+  function bindListenEvents() {
+    listenLoadBtn.addEventListener('click', () => loadNetEasePlaylist(true));
+    listenPlaylistInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') loadNetEasePlaylist();
+    });
+    listenSearch.addEventListener('input', renderListenSongs);
+    listenSongsEl.addEventListener('click', event => {
+      const button = event.target.closest('.listen-add-btn');
+      if (!button) return;
+      const url = new URL('./index.html', window.location.href);
+      url.searchParams.set('addSong', button.dataset.songTitle);
+      window.location.href = url.href;
+    });
+  }
   function filterSongs(kw) {
     let list = songs;
     if (selectedTags.size > 0) {
@@ -1542,6 +2269,16 @@
   function sortSongs(list) {
     if (sortMode === 'title') {
       list.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+    } else if (sortMode === 'proficiency') {
+      list.sort((a, b) => {
+        const ap = getSongProficiency(a);
+        const bp = getSongProficiency(b);
+        if (ap === null && bp === null) return a.title.localeCompare(b.title, 'ja');
+        if (ap === null) return 1;
+        if (bp === null) return -1;
+        if (ap !== bp) return ap - bp;
+        return a.title.localeCompare(b.title, 'ja');
+      });
     } else if (sortMode === 'tag') {
       list.sort((a, b) => {
         const at = songTags(a);
@@ -1594,12 +2331,20 @@
 
   function sortCategoryNames(categories) {
     return [...categories].sort((a, b) => {
-      if (a === '还没学会') return 1;
-      if (b === '还没学会') return -1;
       if (a === UNCATEGORIZED) return 1;
       if (b === UNCATEGORIZED) return -1;
       return a.localeCompare(b, 'zh-Hans-CN');
     });
+  }
+
+  function getSongProficiency(song) {
+    const value = Number(song.proficiency);
+    return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+  }
+
+  function getProficiencyLabel(value) {
+    const level = PROFICIENCY_LEVELS.find(item => item.value === value);
+    return level ? `${level.value}.${level.label}` : '';
   }
 
   function updateSidebarCategories() {
@@ -1654,6 +2399,25 @@
     
     categoryQuickPanel.innerHTML = [...cats].map(c => `<div class="quick-item" data-val="${escapeHtml(c)}">${escapeHtml(c)}</div>`).join('');
     tagsQuickPanel.innerHTML = [...tags].map(t => `<div class="quick-item" data-val="${escapeHtml(t)}">${escapeHtml(t)}</div>`).join('');
+    updateBatchCategoryOptions();
+  }
+  function updateBatchCategoryOptions() {
+    if (!batchCategoryInput) return;
+    const selected = batchCategoryInput.value;
+    const categories = sortCategoryNames([...new Set(songs
+      .map(song => (song.category || '').trim())
+      .filter(Boolean))]);
+    batchCategoryInput.innerHTML = [
+      '<option value="">保持不变</option>',
+      '<option value="__UNCATEGORIZED__">未分类</option>',
+      ...categories.map(category =>
+        `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`
+      ),
+    ].join('');
+    batchCategoryInput.value =
+      selected === '__UNCATEGORIZED__' || categories.includes(selected)
+        ? selected
+        : '';
   }
 
   // ============================================================
@@ -1816,7 +2580,7 @@
             <span class="category-count">${list.length}</span>
             ${catActions}
           </div>
-          <ul class="song-list song-list--two-columns" id="${listId}"${isCollapsed ? ' hidden' : ''}>
+          <ul class="song-list" id="${listId}"${isCollapsed ? ' hidden' : ''}>
             ${list.map((s, i) => renderItem(s, i + 1)).join('')}
           </ul>
         </div>
@@ -1876,7 +2640,7 @@
     };
     setFallDuration();
     background.innerHTML = renderSakuraPetals();
-    const uiSelector = '.topbar, .form-panel.show, .search-row, .tag-filter-row, .category-card, .go-fab, .toast.show';
+    const uiSelector = '.topbar, .form-panel.show, .search-row, .tag-filter-row, .category-card, .listen-page, .go-fab, .toast.show';
     const updatePetalOpacity = () => {
       background.querySelectorAll('.sakura-petal').forEach(petal => {
         const bounds = petal.getBoundingClientRect();
@@ -2004,11 +2768,20 @@
       <span class="song-actions">
         <button class="icon-btn delete" data-id="${song.id}" title="删除">✕</button>
       </span>` : '';
+    const proficiency = getSongProficiency(song);
+    const proficiencyClass = proficiency === null
+      ? 'proficiency-unmarked'
+      : `proficiency-${proficiency}`;
+    const proficiencyName = proficiency === null
+      ? '未标记熟练度'
+      : getProficiencyLabel(proficiency);
+    const proficiencyBadge = proficiency === null ? '' : String(proficiency);
 
     return `
-      <li class="song-item${String(song.id) === selectedSongId ? ' is-selected' : ''}" data-id="${song.id}" data-title="${escapeHtml(song.title)}">
-        <button class="song-number" type="button" data-song-detail="${song.id}"
-                aria-label="打开《${escapeHtml(song.title)}》的 MV 页面" title="打开歌曲 MV 页面">${num}.</button>
+      <li class="song-item${String(song.id) === selectedSongId ? ' is-selected' : ''}${batchSelectedIds.has(String(song.id)) ? ' is-batch-selected' : ''}" data-id="${song.id}" data-title="${escapeHtml(song.title)}">
+        <button class="song-number ${proficiencyClass}" type="button" data-song-detail="${song.id}"
+                aria-label="${escapeHtml(proficiencyName)}；打开《${escapeHtml(song.title)}》的歌曲详情"
+                title="${escapeHtml(proficiencyName)} · 打开歌曲详情">${proficiencyBadge}</button>
         <span class="song-title">${escapeHtml(song.title)}</span>
         <span class="song-tags">${tagsHtml}</span>
         ${actions}
@@ -2110,16 +2883,20 @@
     if (!song) {
       songDetailTitle.textContent = '找不到这首歌';
       songDetailCategory.textContent = '';
+      songDetailNotes.value = '';
       songDetailStatus.textContent = '请返回歌单确认歌曲是否仍存在。';
       songDetailPlayer.innerHTML = '<p class="song-detail-empty">歌曲不存在或已被删除。</p>';
       return;
     }
 
     songDetailTitle.textContent = song.title;
-    document.title = `${song.title} · MV`;
+    document.title = `${song.title} · 歌曲详情`;
     const category = (song.category || '').trim() || UNCATEGORIZED;
-    songDetailCategory.textContent = `${category} · ${song.tags?.length || 0} 个标签`;
+    const proficiency = getSongProficiency(song);
+    const proficiencyText = proficiency === null ? '熟练度未标记' : `熟练度：${getProficiencyLabel(proficiency)}`;
+    songDetailCategory.textContent = `${category} · ${proficiencyText} · ${song.tags?.length || 0} 个标签`;
     songDetailUrl.value = song.mvUrl || '';
+    songDetailNotes.value = typeof song.notes === 'string' ? song.notes : '';
     const video = song.mvUrl ? parseVideoUrl(song.mvUrl) : null;
     songDetailPlayer.replaceChildren();
     if (!video) {
@@ -2150,16 +2927,17 @@
     songDetailPlayer.append(watchLink);
   }
 
-  async function saveSongDetailVideo() {
+  async function saveSongDetail() {
     if (!songDetailId) return;
     const inputUrl = songDetailUrl.value.trim();
     const video = inputUrl ? parseVideoUrl(inputUrl) : null;
+    const notes = songDetailNotes.value.trim();
     if (inputUrl && !video) {
       songDetailStatus.textContent = '请输入有效的 Bilibili、YouTube 或 niconico 视频网址。';
       return;
     }
     if (!token) {
-      songDetailStatus.textContent = '请先在侧边栏「设置」中登录，再保存 MV。';
+      songDetailStatus.textContent = '请先在侧边栏「设置」中登录，再保存歌曲详情。';
       return;
     }
 
@@ -2174,11 +2952,21 @@
         const updated = { ...song };
         if (video) updated.mvUrl = video.url;
         else delete updated.mvUrl;
+        if (notes) updated.notes = notes;
+        else delete updated.notes;
         return updated;
       });
       await updateGist(updatedSongs);
       songs = updatedSongs;
-      songDetailStatus.textContent = video ? `已保存 ${video.provider} MV。` : '已移除这首歌的 MV 地址。';
+      if (video && notes) {
+        songDetailStatus.textContent = `已保存 ${video.provider} MV 和歌曲备注。`;
+      } else if (video) {
+        songDetailStatus.textContent = `已保存 ${video.provider} MV。`;
+      } else if (notes) {
+        songDetailStatus.textContent = '已保存歌曲备注。';
+      } else {
+        songDetailStatus.textContent = '已清空这首歌的 MV 地址和备注。';
+      }
       renderSongDetail(songs.find(song => String(song.id) === songDetailId));
     } catch (error) {
       console.error(error);
@@ -2240,11 +3028,11 @@
   function randomCopy() {
     const pool = filterSongs(currentSearch).filter(song => {
       const category = (song.category && song.category.trim()) ? song.category.trim() : UNCATEGORIZED;
-      return !collapsedCategories.has(category);
+      return randomProficiencyLevels.has(getSongProficiency(song)) && !collapsedCategories.has(category);
     });
 
     if (pool.length === 0) {
-      showToast('🎲 当前没有展开的歌单可供随机');
+      showToast('🎲 当前没有符合熟练度设置的可随机歌曲（请检查设置或展开歌单）');
       return; 
     }
     const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -2436,13 +3224,13 @@
     sakuraToggleBtn.title = sakuraEnabled ? '点击关闭樱花特效' : '点击打开樱花特效';
   }
 
-  let songListTwoColumns = true;
-  function applySongListLayout(twoColumns, persist = false) {
-    songListTwoColumns = Boolean(twoColumns);
-    document.body.dataset.songLayout = songListTwoColumns ? 'double' : 'single';
-    songLayoutToggleBtn.setAttribute('aria-checked', String(songListTwoColumns));
-    songLayoutToggleBtn.title = songListTwoColumns ? '当前为双列显示，点击切换为单列' : '当前为单列显示，点击切换为双列';
-    if (persist) localStorage.setItem(SONG_LAYOUT_KEY, songListTwoColumns ? 'double' : 'single');
+  let songListCompact = false;
+  function applySongListLayout(compact, persist = false) {
+    songListCompact = Boolean(compact);
+    document.body.dataset.songLayout = songListCompact ? 'compact' : 'normal';
+    songLayoutToggleBtn.setAttribute('aria-checked', String(songListCompact));
+    songLayoutToggleBtn.title = songListCompact ? '当前为紧凑模式，点击切换为普通模式' : '当前为普通模式，点击切换为紧凑模式';
+    if (persist) localStorage.setItem(SONG_LAYOUT_KEY, songListCompact ? 'compact' : 'normal');
   }
 
   function closeGoSettings() {
@@ -2453,6 +3241,52 @@
     goSiteOptions.querySelectorAll('.go-site-option').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.site === goSite));
     });
+  }
+
+  function updateRandomProficiencyOptions() {
+    randomProficiencyOptions.querySelectorAll('.random-proficiency-option').forEach(button => {
+      button.setAttribute('aria-pressed', String(randomProficiencyLevels.has(Number(button.dataset.level))));
+    });
+  }
+
+  function loadRandomProficiencySettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RANDOM_PROFICIENCY_KEY) || 'null');
+      if (Array.isArray(saved)) {
+        const levels = [...new Set(saved.map(Number))].filter(level =>
+          Number.isInteger(level) && level >= 1 && level <= 5
+        );
+        if (levels.length > 0) {
+          randomProficiencyLevels.clear();
+          levels.forEach(level => randomProficiencyLevels.add(level));
+        }
+      }
+    } catch (error) {
+      console.warn('无法读取随机选曲熟练度设置，使用默认值', error);
+    }
+    updateRandomProficiencyOptions();
+  }
+
+  function persistRandomProficiencySettings() {
+    try {
+      localStorage.setItem(
+        RANDOM_PROFICIENCY_KEY,
+        JSON.stringify([...randomProficiencyLevels].sort((a, b) => a - b))
+      );
+    } catch (error) {
+      console.warn('无法保存随机选曲熟练度设置', error);
+    }
+  }
+
+  function toggleRandomProficiencyLevel(level) {
+    if (randomProficiencyLevels.has(level) && randomProficiencyLevels.size === 1) {
+      showToast('⚠️ 随机选曲至少保留一档熟练度');
+      return;
+    }
+    if (randomProficiencyLevels.has(level)) randomProficiencyLevels.delete(level);
+    else randomProficiencyLevels.add(level);
+    updateRandomProficiencyOptions();
+    persistRandomProficiencySettings();
   }
 
   function persistGoSettings() {
@@ -2496,11 +3330,12 @@
 
   function exportSongsCsv() {
     const rows = [
-      ['歌名', '分类', '标签'],
+      ['歌名', '分类', '标签', '熟练度'],
       ...songs.map(song => [
         song.title || '',
         song.category || '',
         songTags(song).join('|'),
+        getSongProficiency(song) ?? '',
       ]),
     ];
     const csv = '\uFEFF' + rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
@@ -2578,12 +3413,17 @@
       if (nonEmptyRows.length === 0) throw new Error('CSV 文件为空');
 
       const header = nonEmptyRows[0].map(cell => cell.trim());
-      const columns = ['歌名', '分类', '标签'];
-      if (header.length !== columns.length
-        || columns.some(column => header.filter(cell => cell === column).length !== 1)) {
-        throw new Error('表头必须包含「歌名、分类、标签」三列');
+      const requiredColumns = ['歌名', '分类', '标签'];
+      const allowedColumns = [...requiredColumns, '熟练度'];
+      if (header.some(column => !allowedColumns.includes(column))
+        || requiredColumns.some(column => header.filter(cell => cell === column).length !== 1)
+        || header.filter(cell => cell === '熟练度').length > 1
+        || header.length < requiredColumns.length
+        || header.length > allowedColumns.length) {
+        throw new Error('表头必须包含「歌名、分类、标签」，并可选包含「熟练度」');
       }
-      const indexes = columns.map(column => header.indexOf(column));
+      const indexes = requiredColumns.map(column => header.indexOf(column));
+      const proficiencyIndex = header.indexOf('熟练度');
       const importedSongs = nonEmptyRows.slice(1).map((cells, index) => {
         const rowNumber = index + 2;
         if (cells.length !== header.length) {
@@ -2591,12 +3431,19 @@
         }
         const title = cells[indexes[0]].trim();
         if (!title) throw new Error(`第 ${rowNumber} 行缺少歌名`);
-        return {
+        const proficiencyCell = proficiencyIndex === -1 ? '' : cells[proficiencyIndex].trim();
+        const proficiency = proficiencyCell === '' ? null : Number(proficiencyCell);
+        if (proficiency !== null && (!Number.isInteger(proficiency) || proficiency < 1 || proficiency > 5)) {
+          throw new Error(`第 ${rowNumber} 行的熟练度必须是 1 到 5，或留空`);
+        }
+        const song = {
           id: generateId(),
           title,
           category: cells[indexes[1]].trim(),
           tags: [...new Set(cells[indexes[2]].split('|').map(tag => tag.trim()).filter(Boolean))],
         };
+        if (proficiency !== null) song.proficiency = proficiency;
+        return song;
       });
 
       if (!isAdmin) {
@@ -2644,10 +3491,178 @@
     titleInput.value = '';
     tagsInput.value = '';
     categoryInput.value = '';
+    proficiencyInput.value = '5';
     titleInput.classList.remove('duplicate');
     syncClearButton(titleInput, titleClearBtn);
     cancelBtn.style.display = 'none';
     saveBtn.textContent = '保存';
+  }
+  function updateBatchSelection() {
+    batchEditCount.textContent = `已选择 ${batchSelectedIds.size} 首`;
+    if (!isAdmin) return;
+    if (!batchSelectionMode) {
+      batchEditPanel.classList.remove('show');
+      formRow.style.display = '';
+      if (batchSelectedIds.size === 1) {
+        const id = [...batchSelectedIds][0];
+        formTitle.textContent = '编辑歌曲';
+        if (editingId !== id) openEditForm(id);
+      } else {
+        resetForm();
+      }
+      return;
+    }
+    batchEditPanel.classList.toggle('show', batchSelectedIds.size > 0);
+    if (batchSelectedIds.size === 1) {
+      const id = [...batchSelectedIds][0];
+      batchEditPanel.classList.remove('show');
+      formRow.style.display = '';
+      formTitle.textContent = '编辑歌曲';
+      if (editingId !== id) openEditForm(id);
+    } else if (batchSelectedIds.size > 1) {
+      formRow.style.display = 'none';
+      batchEditPanel.classList.add('show');
+      formTitle.textContent = `批量编辑 ${batchSelectedIds.size} 首歌曲`;
+      editingId = null;
+    } else {
+      batchEditPanel.classList.remove('show');
+      formRow.style.display = '';
+      resetForm();
+    }
+  }
+  function setSelectionMode(multi) {
+    batchSelectionMode = Boolean(multi);
+    selectionModeToggle.setAttribute('aria-checked', String(batchSelectionMode));
+    selectionModeLabel.textContent = batchSelectionMode ? '多选' : '单选';
+    if (!batchSelectionMode && batchSelectedIds.size > 1) {
+      const lastId = [...batchSelectedIds].at(-1);
+      batchSelectedIds.clear();
+      batchSelectedIds.add(lastId);
+      categoriesGrid.querySelectorAll('.song-item').forEach(item => {
+        item.classList.toggle('is-batch-selected', item.dataset.id === lastId);
+      });
+    }
+    updateBatchSelection();
+  }
+  function toggleBatchSong(id, selected) {
+    if (!isAdmin) return;
+    if (selected) batchSelectedIds.add(String(id));
+    else batchSelectedIds.delete(String(id));
+    updateBatchSelection();
+    const item = [...categoriesGrid.querySelectorAll('.song-item')]
+      .find(el => el.dataset.id === String(id));
+    item?.classList.toggle('is-batch-selected', selected);
+  }
+  function getBatchSelectionRect(startX, startY, endX, endY) {
+    return {
+      left: Math.min(startX, endX),
+      top: Math.min(startY, endY),
+      right: Math.max(startX, endX),
+      bottom: Math.max(startY, endY),
+    };
+  }
+  function rectanglesIntersect(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+  function updateBatchDragSelection(endX, endY) {
+    if (!batchDrag?.active) return;
+    const rect = getBatchSelectionRect(
+      batchDrag.startX,
+      batchDrag.startY,
+      endX,
+      endY
+    );
+    batchDrag.box.style.left = `${rect.left}px`;
+    batchDrag.box.style.top = `${rect.top}px`;
+    batchDrag.box.style.width = `${rect.right - rect.left}px`;
+    batchDrag.box.style.height = `${rect.bottom - rect.top}px`;
+
+    const currentIds = new Set(batchDrag.originalIds);
+    categoriesGrid.querySelectorAll('.song-item').forEach(item => {
+      if (rectanglesIntersect(rect, item.getBoundingClientRect())) {
+        const id = String(item.dataset.id);
+        if (batchDrag.mode === 'select') currentIds.add(id);
+        else currentIds.delete(id);
+      }
+    });
+    batchSelectedIds.clear();
+    currentIds.forEach(id => batchSelectedIds.add(id));
+    categoriesGrid.querySelectorAll('.song-item').forEach(item => {
+      item.classList.toggle(
+        'is-batch-selected',
+        batchSelectedIds.has(String(item.dataset.id))
+      );
+    });
+    updateBatchSelection();
+  }
+  function finishBatchDrag(event) {
+    if (!batchDrag?.active) return;
+    batchDrag.box.remove();
+    batchDrag.active = false;
+    batchDrag = null;
+    document.body.classList.remove('is-admin-batch-dragging');
+    delete document.body.dataset.batchDragMode;
+  }
+  async function applyBatchEdit() {
+    if (!isAdmin) {
+      showToast('⚠️ 请先进入编辑模式');
+      return;
+    }
+    if (batchSelectedIds.size === 0) {
+      showToast('⚠️ 请先选择要修改的曲目');
+      return;
+    }
+
+    const tagMode = batchTagMode.value;
+    const tagValues = batchTagsInput.value
+      .split(',')
+      .map(tag => tag.trim())
+      .filter(Boolean);
+    const categoryValue = batchCategoryInput.value;
+    const proficiencyValue = batchProficiencyInput.value;
+    const hasTagAction = tagMode === 'replace' || tagValues.length > 0;
+    const hasCategoryAction = categoryValue !== '';
+    const hasProficiencyAction = proficiencyValue !== '';
+
+    if (!hasTagAction && !hasCategoryAction && !hasProficiencyAction) {
+      showToast('⚠️ 请填写标签、分类或选择熟练度');
+      return;
+    }
+
+    const proficiency = hasProficiencyAction ? Number(proficiencyValue) : null;
+    const newSongs = songs.map(song => {
+      if (!batchSelectedIds.has(String(song.id))) return song;
+      const updated = { ...song };
+      if (hasTagAction) {
+        const currentTags = songTags(song);
+        if (tagMode === 'replace') {
+          updated.tags = [...new Set(tagValues)];
+        } else if (tagMode === 'append') {
+          updated.tags = [...new Set([...currentTags, ...tagValues])];
+        } else if (tagMode === 'remove') {
+          const removeSet = new Set(tagValues);
+          updated.tags = currentTags.filter(tag => !removeSet.has(tag));
+        }
+      }
+      if (hasCategoryAction) {
+        updated.category =
+          categoryValue === '__UNCATEGORIZED__' ? '' : categoryValue;
+      }
+      if (hasProficiencyAction) updated.proficiency = proficiency;
+      return updated;
+    });
+
+    const ok = await saveToGist(
+      newSongs,
+      `✅ 已批量更新 ${batchSelectedIds.size} 首曲目`
+    );
+    if (ok) {
+      batchSelectedIds.clear();
+      batchTagsInput.value = '';
+      batchCategoryInput.value = '';
+      batchProficiencyInput.value = '';
+      updateBatchSelection();
+    }
   }
   function openEditForm(id) {
     const song = songs.find(s => s.id === id);
@@ -2657,6 +3672,7 @@
     titleInput.value = song.title;
     tagsInput.value = (song.tags || []).join(', ');
     categoryInput.value = song.category || '';
+    proficiencyInput.value = getSongProficiency(song) ?? '';
     titleInput.classList.remove('duplicate');
     syncClearButton(titleInput, titleClearBtn);
     cancelBtn.style.display = 'inline-flex';
@@ -2690,12 +3706,21 @@
 
     const tags = tagsInput.value.split(',').map(t => t.trim()).filter(Boolean);
     const category = categoryInput.value.trim();
+    const proficiency = proficiencyInput.value === '' ? null : Number(proficiencyInput.value);
 
     let newSongs;
     if (editingId) {
-      newSongs = songs.map(s => s.id === editingId ? { ...s, title, tags, category } : s);
+      newSongs = songs.map(s => {
+        if (s.id !== editingId) return s;
+        const updatedSong = { ...s, title, tags, category };
+        if (proficiency === null) delete updatedSong.proficiency;
+        else updatedSong.proficiency = proficiency;
+        return updatedSong;
+      });
     } else {
-      newSongs = [...songs, { id: generateId(), title, tags, category }];
+      const newSong = { id: generateId(), title, tags, category };
+      if (proficiency !== null) newSong.proficiency = proficiency;
+      newSongs = [...songs, newSong];
     }
 
     const ok = await saveToGist(newSongs, editingId ? `✏️ 已更新《${title}》` : `🎵 已添加《${title}》`);
@@ -2793,10 +3818,19 @@
       avatarEntry.setAttribute('aria-label', '切换到访客模式');
       avatarEntry.title = '点击切换到访客模式';
       setFormPanelExpanded(true);
+      selectionModeSwitch.hidden = false;
+      setSelectionMode(false);
     } else {
       avatarEntry.setAttribute('aria-label', '切换到编辑模式');
       avatarEntry.title = '点击切换到编辑模式';
       setFormPanelExpanded(false);
+      batchSelectedIds.clear();
+      batchEditPanel.classList.remove('show');
+      selectionModeSwitch.hidden = true;
+      setSelectionMode(false);
+      formRow.style.display = '';
+      batchEditCount.textContent = '已选择 0 首';
+      batchCategoryInput.value = '';
       resetForm();
     }
     updateAuthSettings();
@@ -2974,12 +4008,24 @@
     }
 
     avatarEntry.setAttribute('aria-busy', 'true');
+    if (!songs.length) {
+      const cachedSongs = readCachedSongs();
+      if (cachedSongs?.length) {
+        songs = cachedSongs;
+        updateQuickPanels();
+        renderTagFilter();
+        render();
+      }
+    }
+    setAdminUI(true);
+    showToast(`🔓 已切换到编辑模式（${songs.length} 首）`);
     try {
       const latestSongs = await fetchGist();
       songs = latestSongs;
       updateQuickPanels();
-      setAdminUI(true);
-      showToast(`🔓 已切换到编辑模式（${songs.length} 首）`);
+      renderTagFilter();
+      render();
+      if (songDetailId) renderSongDetail(songs.find(song => String(song.id) === songDetailId));
     } catch (error) {
       console.error(error);
       if (/401|403/.test(error.message)) {
@@ -2989,10 +4035,11 @@
         } catch (storageError) {
           console.error(storageError);
         }
+        setAdminUI(false);
         updateAuthSettings();
         showToast('⚠️ 登录已失效，请到侧边栏「设置」重新登录');
       } else {
-        showToast('❌ 无法验证登录状态，请检查网络后重试');
+        showToast('⚠️ 无法连接 GitHub，已使用本机歌单');
       }
     } finally {
       avatarEntry.removeAttribute('aria-busy');
@@ -3018,8 +4065,6 @@
   // 初始加载
   // ============================================================
   async function loadInitialData() {
-    categoriesGrid.innerHTML = '<div class="loading"><span class="spinner"></span>正在加载歌单...</div>';
-
     if (!isConfigured()) {
       categoriesGrid.innerHTML = `
         <div class="empty-message">
@@ -3029,17 +4074,32 @@
       return;
     }
 
-    try {
-      songs = await fetchGist();
-      if (songs.some(song => (song.category || '').trim() === '还没学会')) {
-        collapsedCategories.add('还没学会');
-      }
+    const cachedSongs = readCachedSongs();
+    const hasCache = Array.isArray(cachedSongs);
+    if (hasCache) {
+      songs = cachedSongs;
       updateQuickPanels();
       renderTagFilter();
       render();
       if (songDetailId) renderSongDetail(songs.find(song => String(song.id) === songDetailId));
+    } else {
+      categoriesGrid.innerHTML = '<div class="loading"><span class="spinner"></span>正在加载歌单...</div>';
+    }
+
+    try {
+      const latestSongs = await fetchGist();
+      songs = latestSongs;
+      updateQuickPanels();
+      renderTagFilter();
+      render();
+      if (pendingSongTitle && token) setAdminUI(true);
+      if (songDetailId) renderSongDetail(songs.find(song => String(song.id) === songDetailId));
     } catch (e) {
       console.error(e);
+      if (hasCache) {
+        showToast('📴 无法连接 GitHub，已使用本机缓存歌单');
+        return;
+      }
       categoriesGrid.innerHTML = `
         <div class="empty-message">
           <span>⚠️</span>
@@ -3047,7 +4107,7 @@
         </div>`;
       if (songDetailId) {
         songDetailView.hidden = false;
-        songDetailTitle.textContent = '歌曲 MV';
+        songDetailTitle.textContent = '歌曲详情';
         songDetailStatus.textContent = `加载歌曲失败：${e.message}`;
       }
     }
@@ -3057,13 +4117,14 @@
   // 事件绑定
   // ============================================================
   function bindEvents() {
-    songDetailSave.addEventListener('click', saveSongDetailVideo);
+    songDetailSave.addEventListener('click', saveSongDetail);
+    songDetailBackdrop.addEventListener('click', closeSongDetail);
     songDetailBack.addEventListener('click', e => {
       e.preventDefault();
       closeSongDetail();
     });
     songDetailUrl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') saveSongDetailVideo();
+      if (e.key === 'Enter') saveSongDetail();
     });
     window.addEventListener('popstate', updateSongDetailRoute);
     formPanel.addEventListener('transitionend', e => {
@@ -3127,6 +4188,24 @@
       }
     }, true);
     randomBtn.addEventListener('click', randomCopy);
+    batchSelectAll.addEventListener('click', () => {
+      categoriesGrid.querySelectorAll('.song-item').forEach(item => {
+        const id = String(item.dataset.id);
+        batchSelectedIds.add(id);
+        item.classList.add('is-batch-selected');
+      });
+      updateBatchSelection();
+    });
+    batchClear.addEventListener('click', () => {
+      batchSelectedIds.clear();
+      categoriesGrid.querySelectorAll('.song-item.is-batch-selected')
+        .forEach(item => item.classList.remove('is-batch-selected'));
+      updateBatchSelection();
+    });
+    batchApply.addEventListener('click', applyBatchEdit);
+    selectionModeToggle.addEventListener('click', () => {
+      setSelectionMode(selectionModeToggle.getAttribute('aria-checked') !== 'true');
+    });
     sortBtn.addEventListener('click', () => {
       const idx = SORT_MODES.findIndex(m => m.id === sortMode);
       setSortMode(SORT_MODES[(idx + 1) % SORT_MODES.length].id);
@@ -3317,13 +4396,18 @@
       if (!button) return;
       applyGoSite(button.dataset.site);
     });
+    randomProficiencyOptions.addEventListener('click', e => {
+      const button = e.target.closest('.random-proficiency-option');
+      if (!button) return;
+      toggleRandomProficiencyLevel(Number(button.dataset.level));
+    });
     goSettingsCloseBtn.addEventListener('click', closeGoSettings);
     sakuraToggleBtn.addEventListener('click', () => {
       applySakuraEnabled(!sakuraEnabled, true);
       updateSakuraToggle();
     });
     songLayoutToggleBtn.addEventListener('click', () => {
-      applySongListLayout(!songListTwoColumns, true);
+      applySongListLayout(!songListCompact, true);
     });
     goSearchTemplateInput.addEventListener('input', () => {
       applyGoSearchTemplate(goSearchTemplateInput.value);
@@ -3401,7 +4485,54 @@
     });
 
     // 分类区域点击委托
+    categoriesGrid.addEventListener('pointerdown', e => {
+      if (!isAdmin || !batchSelectionMode || e.button !== 0) return;
+      if (e.target.closest('.song-number, .icon-btn, .category-name-pill, .category-toggle, .category-header')) return;
+      if (!e.target.closest('.category-card')) return;
+
+      suppressBatchClick = false;
+      const box = document.createElement('div');
+      box.className = 'batch-selection-box';
+      box.style.left = `${e.clientX}px`;
+      box.style.top = `${e.clientY}px`;
+      box.style.width = '0';
+      box.style.height = '0';
+      document.body.appendChild(box);
+      const startItem = e.target.closest('.song-item');
+      const startId = startItem ? String(startItem.dataset.id) : '';
+      const dragMode = batchSelectedIds.has(startId) ? 'deselect' : 'select';
+      batchDrag = {
+        active: true,
+        moved: false,
+        startItemId: startId,
+        startX: e.clientX,
+        startY: e.clientY,
+        box,
+        originalIds: new Set(batchSelectedIds),
+        mode: dragMode,
+      };
+      document.body.dataset.batchDragMode = dragMode;
+      document.body.classList.add('is-admin-batch-dragging');
+    });
+    window.addEventListener('pointermove', e => {
+      if (!batchDrag?.active) return;
+      const distance = Math.hypot(
+        e.clientX - batchDrag.startX,
+        e.clientY - batchDrag.startY
+      );
+      if (distance > 12) suppressBatchClick = true;
+      if (distance > 12) batchDrag.moved = true;
+      updateBatchDragSelection(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', finishBatchDrag);
+    window.addEventListener('pointercancel', finishBatchDrag);
     categoriesGrid.addEventListener('click', e => {
+      if (suppressBatchClick) {
+        suppressBatchClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       const songNumber = e.target.closest('.song-number');
       if (songNumber) {
         openSongDetail(songNumber.dataset.songDetail);
@@ -3452,7 +4583,18 @@
       const item = e.target.closest('.song-item');
       if (item) {
         if (isAdmin) {
-          openEditForm(item.dataset.id);
+          const id = String(item.dataset.id);
+          if (batchSelectionMode) {
+            if (batchSelectedIds.has(id)) batchSelectedIds.delete(id);
+            else batchSelectedIds.add(id);
+          } else {
+            batchSelectedIds.clear();
+            batchSelectedIds.add(id);
+          }
+          categoriesGrid.querySelectorAll('.song-item').forEach(songItem => {
+            songItem.classList.toggle('is-batch-selected', batchSelectedIds.has(String(songItem.dataset.id)));
+          });
+          updateBatchSelection();
         } else {
           const t = item.dataset.title;
           if (t) copyTitle(t, item.dataset.id);
@@ -3486,7 +4628,11 @@
   // 启动
   // ============================================================
   async function init() {
-    if (songDetailId) {
+    if (isListenMode) {
+      document.body.classList.add('is-listen-mode');
+      listenView.hidden = false;
+      document.title = '听歌模式';
+    } else if (songDetailId) {
       document.body.classList.add('is-song-detail');
       songDetailView.hidden = false;
     }
@@ -3500,11 +4646,30 @@
     document.querySelector('.sticky-toolbar').append(formPanel);
     applySakuraEnabled(sakuraEnabled);
     bindEvents();
+    if (isListenMode) {
+      bindListenEvents();
+      await loadNetEasePlaylist();
+      return;
+    }
     setAdminUI(false);
+    if (pendingSongTitle) {
+      titleInput.value = pendingSongTitle.slice(0, 80);
+      titleInput.dispatchEvent(new Event('input', { bubbles: true }));
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('addSong');
+      history.replaceState(history.state, '', cleanUrl);
+    }
     if (tokenStorageUnavailable) {
       authStatus.textContent = '浏览器无法读取本机登录凭据，请检查存储权限。';
     }
     await loadInitialData();
+    if (pendingSongTitle) {
+      if (isDuplicateTitle(titleInput.value)) titleInput.classList.add('duplicate');
+      showToast(isAdmin
+        ? '🎵 歌名已带入添加表单，请确认后保存'
+        : '🎵 歌名已带入，请登录并进入编辑模式后添加');
+      pendingSongTitle = '';
+    }
   }
 
   const favicon = document.createElement('link');
@@ -3540,11 +4705,12 @@
     console.warn('无法读取樱花特效设置，使用默认值', e);
   }
   try {
-    applySongListLayout(localStorage.getItem(SONG_LAYOUT_KEY) !== 'single');
+    applySongListLayout(localStorage.getItem(SONG_LAYOUT_KEY) === 'compact');
   } catch (e) {
-    console.warn('无法读取歌单布局设置，使用默认双列', e);
-    applySongListLayout(true);
+    console.warn('无法读取歌单布局设置，使用默认普通模式', e);
+    applySongListLayout(false);
   }
+  loadRandomProficiencySettings();
   updateGoButtonLabel();
   setTheme(localStorage.getItem(THEME_KEY));
   init();
