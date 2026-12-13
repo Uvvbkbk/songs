@@ -29,7 +29,7 @@
   .song-detail {
     position: fixed; z-index: 1100; top: 50%; left: 50%;
     width: min(860px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem);
-    transform: translate(-50%, -50%); margin: 0; padding: clamp(1rem, 4vw, 2rem);
+    transform: translate(-50%, -50%); margin: 0; padding: 2rem;
     overflow: auto;
     border: 1px solid var(--theme-border, #cdd9ea); border-radius: 20px;
     background: var(--theme-primary-tint, #fff);
@@ -46,7 +46,11 @@
     color: var(--theme-secondary-text, #4a6a94); text-decoration: none; font-weight: 650;
   }
   .song-detail-back:hover { color: var(--theme-primary-dark, #4a6a94); }
-  .song-detail h1 { color: var(--theme-heading, #3b5578); font-size: clamp(1.35rem, 4vw, 2rem); }
+  .song-detail-label {
+    margin-bottom: 0.25rem; color: var(--theme-primary, #6c8fc7);
+    font-size: 0.78rem; font-weight: 750; letter-spacing: 0.08em;
+  }
+  .song-detail h1 { color: var(--theme-heading, #3b5578); font-size: 2rem; }
   .song-detail-category { margin-top: 0.35rem; color: var(--theme-muted, #7a8ba8); }
   .song-detail-editor { margin-top: 1.5rem; }
   .song-detail-editor label { display: block; margin-bottom: 0.45rem; color: var(--theme-secondary-text, #4a6a94); font-weight: 700; }
@@ -90,7 +94,7 @@
   body.is-listen-mode #goBtn { display: none !important; }
   .listen-page {
     position: relative; z-index: 1; width: min(1050px, 100%);
-    margin: clamp(1rem, 5vh, 3rem) auto; padding: clamp(1rem, 4vw, 2rem);
+    margin: 3rem auto; padding: 2rem;
     border: 1px solid var(--theme-border, #cdd9ea); border-radius: 20px;
     background: var(--theme-primary-tint, #fff);
     box-shadow: 0 12px 36px var(--theme-shadow, rgba(59,85,120,0.12));
@@ -101,7 +105,7 @@
     font-weight: 700; text-decoration: none;
   }
   .listen-back:hover { color: var(--theme-primary-dark, #4a6a94); }
-  .listen-page h1 { color: var(--theme-heading, #3b5578); font-size: clamp(1.35rem, 4vw, 2rem); }
+  .listen-page h1 { color: var(--theme-heading, #3b5578); font-size: 2rem; }
   .listen-description { margin-top: 0.35rem; color: var(--theme-muted, #7a8ba8); }
   .listen-controls {
     display: flex; flex-wrap: wrap; align-items: end; gap: 0.55rem; margin-top: 1.25rem;
@@ -149,7 +153,7 @@
     font-size: 0.8rem; text-align: center;
   }
   .listen-song-list {
-    max-height: min(62vh, 680px); overflow: auto; margin-top: 0.45rem;
+    max-height: 680px; overflow: auto; margin-top: 0.45rem;
     padding: 0 0.3rem; list-style: none; border-top: 1px solid var(--theme-border-soft, #e4eaf3);
   }
   .listen-song-row {
@@ -167,16 +171,7 @@
   body[data-theme] .listen-url-input,
   body[data-theme] .listen-search { border-color: var(--theme-border); background: var(--theme-input); color: var(--theme-text); }
   .sidebar-actions a.theme-toggle { text-decoration: none; }
-  @media (max-width: 560px) {
-    .listen-controls { align-items: stretch; }
-    .listen-load-btn { min-height: 40px; }
-    .listen-pagination { gap: 0.4rem; }
-    .listen-page-button { min-height: 44px; }
-    .listen-song-row { flex-wrap: wrap; gap: 0.35rem 0.55rem; padding: 0.55rem 0.25rem; }
-    .listen-song-title { flex-basis: calc(100% - 3rem); }
-    .listen-song-artist { margin-left: 2.75rem; }
-    .listen-add-btn { margin-left: auto; }
-  }
+  
 
   .sticky-toolbar {
     position: sticky; top: 0; z-index: 60;
@@ -259,7 +254,7 @@
   }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 990;
-    display: flex; flex-direction: column; width: min(320px, 86vw);
+    display: flex; flex-direction: column; width: 320px;
     padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
     background: #ffffff; color: #2d3e5c;
     border-right: 1px solid #cdd9ea;
@@ -327,6 +322,22 @@
     cursor: pointer;
   }
   .sidebar-effect-switch span { font-size: 0.78rem; font-weight: 700; }
+  .ui-scale-control { display: flex; align-items: center; gap: 0.5rem; }
+  .ui-scale-control button {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 42px; height: 36px; border: 1px solid #cdd9ea; border-radius: 9px;
+    background: #f5f8fc; color: #405d83; font: inherit; font-size: 1rem;
+    font-weight: 700; cursor: pointer;
+  }
+  .ui-scale-control button:hover { background: #eaf0f9; }
+  .ui-scale-control button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ui-scale-value { flex: 1; color: #405d83; font-size: 0.78rem; font-weight: 700; text-align: center; }
+  body[data-theme] .ui-scale-control button {
+    border-color: var(--theme-border); background: var(--theme-primary-soft);
+    color: var(--theme-secondary-text);
+  }
+  body[data-theme] .ui-scale-control button:hover { background: var(--theme-primary-selected); }
+  body[data-theme] .ui-scale-value { color: var(--theme-secondary-text); }
   .sidebar-effect-switch .switch-dot {
     position: relative; width: 34px; height: 20px; border-radius: 20px;
     background: #cbd6e6; transition: background 150ms ease;
@@ -545,25 +556,8 @@
   .sort-btn[data-mode="tag"] {
     background: #f1f6fd; color: #6c8fc7; border-color: #a9bcd6;
   }
-  @media (max-width: 420px) {
-    .sort-btn { padding: 0 0.55rem; font-size: 0.72rem; }
-    .search-row { flex-wrap: wrap; }
-    .search-box { flex: 1 1 100%; }
-    .sort-btn { margin-left: auto; }
-  }
-  @media (max-width: 600px) {
-    body { padding-inline: 0.65rem; }
-    .sticky-toolbar { padding: 0.45rem; border-radius: 0 0 16px 16px; }
-    .topbar { align-items: flex-start; gap: 0.35rem; }
-    .topbar h1 { font-size: 1rem; }
-    .topbar-right { width: 100%; justify-content: flex-end; gap: 0.35rem; }
-    .search-row { padding-left: 0.1rem; }
-    .form-group,
-    .form-group.title { flex: 1 1 100%; min-width: 0; }
-    .form-buttons { justify-content: flex-end; }
-    .category-card { padding: 0.9rem 0.85rem; }
-    .category-actions { opacity: 1; }
-  }
+  
+  
   @media (prefers-reduced-motion: reduce) {
     .sidebar, .sidebar-backdrop, .sidebar-category { transition-duration: 0.01ms !important; }
   }
@@ -594,6 +588,7 @@
   .tag-filter-row {
     display: flex; gap: 0.35rem;
     margin-bottom: 0.9rem; align-items: flex-start;
+    --tag-filter-collapsed: 1.8rem;
   }
   .tag-filter-row:empty { display: none; }
   .tag-filter-items {
@@ -656,19 +651,6 @@
     gap: 1.1rem;
     column-gap: 1.1rem;
   }
-  body[data-song-layout="compact"] .categories-container {
-    column-count: 2;
-    column-gap: 0.65rem;
-  }
-  @media (max-width: 940px) {
-    .categories-container { column-count: 1; }
-    body[data-song-layout="compact"] .categories-container { column-count: 2; }
-  }
-  @media (max-width: 560px) {
-    .categories-container,
-    body[data-song-layout="compact"] .categories-container { column-count: 1; }
-  }
-
   .category-card {
     position: relative;
     background: #ffffff; border-radius: 16px;
@@ -865,55 +847,6 @@
     opacity: 1;
   }
   .song-actions .icon-btn { width: 20px; height: 20px; }
-  body[data-song-layout="compact"] .category-card { padding: 0.75rem 0.85rem 0.65rem; }
-  body[data-song-layout="compact"] .category-header { margin-bottom: 0.55rem; }
-  body[data-song-layout="compact"] .category-name-pill { min-height: 30px; font-size: 0.88rem; }
-  body[data-song-layout="compact"] .category-name-pill {
-    width: fit-content;
-    max-width: calc(100% - 52px);
-    min-width: 0;
-  }
-  body[data-song-layout="compact"] .category-toggle.category-name-pill {
-    width: fit-content;
-    max-width: calc(100% - 52px);
-    min-height: 30px; height: auto;
-    flex: 0 1 auto;
-  }
-  body[data-song-layout="compact"] .category-toggle.category-name-pill > span {
-    flex: 0 1 auto; min-width: 0;
-    white-space: normal; overflow-wrap: anywhere;
-  }
-  body[data-song-layout="compact"] .category-header {
-    flex-wrap: nowrap;
-  }
-  body[data-song-layout="compact"] .category-actions {
-    flex: 0 0 auto;
-  }
-  body[data-song-layout="compact"] .category-count {
-    flex: 0 0 auto;
-  }
-  body[data-song-layout="compact"] .category-name-input {
-    max-width: calc(100% - 46px);
-  }
-  body[data-song-layout="compact"] .category-name-pill::before { height: 13px; }
-  body[data-song-layout="compact"] .category-count { font-size: 0.66rem; }
-  body[data-song-layout="compact"] .song-item { gap: 0.42rem; padding: 0.35rem 0.2rem; }
-  body[data-song-layout="compact"] .song-number { width: 20px; height: 20px; flex-basis: 20px; font-size: 0.68rem; }
-  body[data-song-layout="compact"] .song-title { font-size: 0.84rem; line-height: 1.28; }
-  body[data-song-layout="compact"] .song-tags { max-width: 34%; }
-  body[data-song-layout="compact"] .tag-pill { padding: 0.1rem 0.42rem; font-size: 0.62rem; }
-  @media (min-width: 561px) {
-    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 0.65rem;
-    }
-    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-item:nth-last-child(2),
-    body[data-song-layout="compact"] .category-card:not(.collapsed) .song-item:last-child {
-      border-bottom: none;
-    }
-  }
-
   .empty-message {
     text-align: center;
     padding: 3rem 1rem; background: #ffffff;
@@ -1461,257 +1394,18 @@
       transition-duration: 0.01ms !important;
     }
   }
-  @media (hover: none) {
-    .tag-filter:hover:not(.active) {
-      background: #ffffff; border-color: #cdd9ea;
-    }
-    body[data-theme] .tag-filter:hover:not(.active) {
-      background: var(--theme-primary-tint); border-color: var(--theme-border);
-    }
-  }
-  /* ============ 响应式：导航栏 / 悬浮窗 / 按钮 / 表单 ============ */
+
+  /* ============ 通用界面细节 ============ */
   .topbar-title {
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .tag-filter-row { --tag-filter-collapsed: 1.8rem; }
-  .sticky-toolbar { top: env(safe-area-inset-top, 0px); }
   .song-detail { max-height: calc(100dvh - 2rem); overscroll-behavior: contain; }
   .modal h3 { padding-right: 2.5rem; }
   .modal-actions { flex-wrap: wrap; }
 
-  @media (max-width: 900px) {
-    .app { max-width: 100%; }
-    .song-detail { border-radius: 18px; }
-  }
+  
 
-  @media (hover: none), (pointer: coarse) {
-    .go-fab:hover,
-    .random-btn:hover,
-    .go-site-option:hover,
-    body[data-theme] .song-item:hover { transform: none; }
-  }
-
-  /* 触屏或窄屏：放大点击目标并提高可读性 */
-  @media (max-width: 600px), (hover: none), (pointer: coarse) {
-    .btn,
-    .btn-sm,
-    .btn-form,
-    .sidebar-toggle,
-    .stats,
-    .theme-toggle,
-    .sort-btn,
-    .random-btn,
-    .batch-select-all,
-    .batch-clear,
-    .batch-apply,
-    .listen-load-btn,
-    .listen-add-btn,
-    .song-detail-save { min-height: 44px; }
-    .stats,
-    body[data-theme] .stats { height: 36px; padding-inline: 0.8rem; }
-    .sidebar-toggle { height: 36px; }
-    .btn, .btn-sm { height: 38px; }
-    .search-box { height: 40px; }
-    .search-box input { padding-right: 2.2rem; }
-    .sort-btn, .random-btn { height: 38px; }
-    .form-group input,
-    .form-group select { height: 42px; }
-    .form-group input { padding-right: 2.5rem; }
-    .btn-form { height: 42px; }
-    .form-buttons { height: auto; }
-    .selection-mode-switch button { height: 34px; }
-    .modal input,
-    .modal select { height: 44px; }
-    .batch-select-all,
-    .batch-clear,
-    .batch-apply { height: 42px; }
-    .dropdown-btn { right: 4px; width: 36px; height: 36px; }
-    .dropdown-btn svg { width: 15px; height: 15px; }
-    .clear-btn { width: 36px; height: 36px; font-size: 0.8rem; }
-    .icon-btn { width: 36px; height: 36px; }
-    .song-actions .icon-btn { width: 36px; height: 36px; }
-    .modal-close { width: 44px; height: 44px; }
-    .go-site-option { min-height: 44px; }
-    .random-proficiency-option { min-height: 44px; }
-    .tag-save-btn { width: 32px; height: 32px; }
-    .tag-edit-input { min-height: 32px; }
-    .tag-filter { min-height: 36px; padding-block: 0.3rem; }
-    .tag-filter-row { --tag-filter-collapsed: 2.25rem; }
-    .song-number,
-    body[data-song-layout="compact"] .song-number {
-      width: 28px; height: 28px; flex-basis: 28px; font-size: 0.78rem;
-    }
-    .sidebar-category { min-height: 44px; }
-    .sidebar-effect-switch { min-height: 44px; }
-    .sidebar-close { width: 44px; height: 44px; }
-    .category-toggle { width: 44px; height: 44px; flex-basis: 44px; }
-    .category-name-pill,
-    body[data-song-layout="compact"] .category-name-pill { min-height: 44px; }
-    body[data-song-layout="compact"] .category-toggle.category-name-pill { min-height: 44px; }
-    .theme-toggle,
-    body[data-theme] .theme-toggle { height: 40px; }
-    .listen-search,
-    .listen-url-input { height: 42px; }
-    .listen-add-btn { min-height: 44px; }
-    .sidebar-close,
-    .modal-close { width: 44px; height: 44px; }
-    .selection-mode-switch button { min-height: 40px; }
-    .song-actions .icon-btn { width: 36px; height: 36px; }
-  }
-
-  @media (max-width: 600px) {
-    body {
-      padding-left: max(0.65rem, env(safe-area-inset-left, 0px));
-      padding-right: max(0.65rem, env(safe-area-inset-right, 0px));
-      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
-    }
-    .sticky-toolbar { padding: 0.4rem; }
-    body.form-open .sticky-toolbar { position: static; top: auto; }
-
-    /* 导航栏 */
-    .topbar {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center; gap: 0.4rem 0.5rem;
-    }
-    .topbar h1 {
-      grid-column: 1; grid-row: 1;
-      min-width: 0; min-height: 44px;
-      padding-left: 3.2rem; font-size: 1rem;
-    }
-    .topbar-avatar { width: 44px; height: 44px; }
-    .topbar-right {
-      grid-column: 2; grid-row: 1;
-      width: auto; min-width: 0; flex-wrap: nowrap; gap: 0.35rem;
-      justify-content: flex-end;
-    }
-    .search-row { padding-left: 0; gap: 0.4rem; }
-
-    /* 表单与批量编辑 */
-    .form-panel.show { padding: 0.65rem 0.55rem 0.55rem; }
-    .form-row { gap: 0.55rem; }
-    .form-buttons { flex: 1 1 100%; height: auto; justify-content: flex-start; }
-    .form-buttons .btn-form { flex: 1; }
-    .selection-mode-switch button { height: 34px; }
-    .quick-panel { max-height: min(40vh, 240px); }
-    .batch-edit-panel { gap: 0.55rem; }
-    .batch-edit-panel .batch-tags,
-    .batch-edit-panel .batch-mode,
-    .batch-edit-panel .batch-category,
-    .batch-edit-panel .batch-proficiency { flex: 1 1 100%; }
-    .batch-edit-actions { width: 100%; gap: 0.4rem; }
-    .batch-edit-actions button { flex: 1; padding-inline: 0.35rem; }
-
-    /* 歌单 */
-    .category-card { padding: 0.85rem 0.8rem 0.75rem; }
-    .category-name-pill,
-    button.category-name-pill { font-size: 0.98rem; }
-    .category-name-input { height: 40px; }
-    .song-item { min-height: 46px; padding: 0.55rem 0.25rem; }
-    .song-tags { max-width: 45%; }
-
-    /* 设置等悬浮窗改为底部面板 */
-    .modal-mask { padding: 0; align-items: flex-end; }
-    .modal {
-      width: 100%; max-width: none;
-      border-radius: 18px 18px 0 0;
-      max-height: min(88vh, 760px); max-height: min(88dvh, 760px);
-      padding: 1.15rem 1rem calc(1.15rem + env(safe-area-inset-bottom, 0px));
-    }
-    .modal-close { top: 0.5rem; right: 0.5rem; }
-    .modal-actions .btn { flex: 1 1 100%; justify-content: center; }
-    .go-site-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .auth-actions .btn { flex: 1 1 100%; }
-    .csv-actions { flex-wrap: wrap; }
-    .csv-actions .btn { flex: 1 1 0; }
-
-    /* 歌曲详情全屏化 */
-    .song-detail {
-      top: 0; left: 0; transform: none;
-      width: 100%; max-width: none;
-      height: 100vh; height: 100dvh;
-      max-height: none; border: 0; border-radius: 0;
-      padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem
-               calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    }
-    .song-detail-url-row { flex-direction: column; }
-    .song-detail-url,
-    .song-detail-save { width: 100%; }
-    .song-detail-save { min-height: 46px; }
-
-    /* 外链导入模式 */
-    .listen-page { margin: 0.6rem auto; padding: 1rem 0.9rem; border-radius: 16px; }
-    .listen-controls { flex-direction: column; align-items: stretch; }
-    .listen-url-group { flex: 1 1 auto; }
-    .listen-load-btn { width: 100%; min-height: 44px; }
-    .listen-song-row {
-      display: grid;
-      grid-template-columns: 2rem minmax(0, 1fr) auto;
-      grid-template-areas:
-        "num title add"
-        ". artist add";
-      align-items: center;
-      gap: 0.12rem 0.5rem;
-      padding: 0.5rem 0.15rem;
-    }
-    .listen-song-number { grid-area: num; align-self: start; padding-top: 0.1rem; }
-    .listen-song-title { grid-area: title; }
-    .listen-song-artist { grid-area: artist; margin-left: 0; }
-    .listen-add-btn {
-      grid-area: add; margin-left: 0; align-self: center;
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding-inline: 0.55rem; font-size: 0.74rem;
-    }
-
-    /* 悬浮按钮与提示 */
-    .go-fab {
-      width: 62px; height: 62px; font-size: 0.92rem;
-      right: calc(0.85rem + env(safe-area-inset-right, 0px));
-      bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
-    }
-    .go-site-caption { max-width: 54px; font-size: 0.52rem; }
-    .toast {
-      bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
-      max-width: calc(100vw - 1.6rem);
-    }
-  }
-
-  @media (max-width: 420px) {
-    .search-box { flex: 1 1 100%; }
-    .sort-btn,
-    .random-btn { flex: 1 1 0; margin-left: 0; justify-content: center; min-height: 40px; }
-  }
-
-  @media (max-width: 380px) {
-    .topbar { gap: 0.35rem; }
-    .topbar h1 { min-height: 40px; padding-left: 2.9rem; font-size: 0.95rem; }
-    .topbar-avatar { width: 40px; height: 40px; }
-    .stats,
-    body[data-theme] .stats { padding-inline: 0.6rem; font-size: 0.72rem; }
-    .sidebar-toggle { width: 40px; min-height: 44px; padding: 0; }
-    .sidebar-toggle > span:not(.sidebar-toggle-icon) { display: none; }
-    .category-card { padding: 0.75rem 0.7rem 0.65rem; }
-    .song-tags { max-width: 40%; }
-    .tag-pill { font-size: 0.66rem; padding-inline: 0.45rem; }
-    .go-fab { width: 56px; height: 56px; font-size: 0.86rem; }
-    .go-site-caption { max-width: 48px; }
-    .listen-add-text { display: none; }
-    .listen-add-btn { width: 36px; justify-content: center; padding-inline: 0; }
-  }
-
-  /* 横屏 / 矮窗口：压缩侧边栏与弹窗的纵向占用 */
-  @media (max-height: 520px) {
-    body.form-open .sticky-toolbar { position: static; top: auto; }
-    .sidebar {
-      padding-top: 0.6rem;
-      padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
-    }
-    .sidebar-header { padding-bottom: 0.45rem; }
-    .sidebar-section-title { margin: 0.45rem 0 0.3rem; }
-    .sidebar-actions { gap: 0.35rem; padding-top: 0.55rem; }
-    .sidebar-effect-switches { flex-direction: row; }
-    .sidebar-effect-switch { flex: 1 1 46%; }
-    .modal { max-height: calc(100dvh - 1rem); padding-top: 1rem; }
-  }
+  
 
   .listen-title-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -1736,7 +1430,7 @@
   body.is-listen-mode .listen-page {
     display: flex; flex-direction: column; gap: 0.3rem;
     width: 100%; max-width: none; height: 100%; min-height: 0;
-    margin: 0 auto; padding: clamp(0.45rem, 1.2vh, 0.9rem);
+    margin: 0 auto; padding: 0.9rem;
     overflow: hidden;
   }
   body.is-listen-mode .listen-back {
@@ -1745,7 +1439,7 @@
   }
   body.is-listen-mode .listen-title-row { flex: 0 0 auto; min-height: 28px; }
   body.is-listen-mode .listen-title-row h1 {
-    font-size: clamp(1.05rem, 2.4vh, 1.45rem); line-height: 1.1;
+    font-size: 1.45rem; line-height: 1.1;
   }
   body.is-listen-mode .listen-login-btn { min-height: 32px; }
   body.is-listen-mode .listen-description {
@@ -1808,9 +1502,9 @@
   body.is-listen-mode .listen-page-indicator { font-size: 0.74rem; }
   body.is-listen-mode .listen-song-list {
     display: grid; flex: 1 1 0; min-height: 0; max-height: none;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: repeat(var(--listen-visible-rows, 1), minmax(0, 1fr));
-    grid-auto-rows: clamp(42px, 6dvh, 54px);
+    grid-auto-rows: 54px;
     gap: 0.35rem 0.5rem; align-content: stretch;
     overflow: hidden; margin: 0; padding: 0; border: 0;
   }
@@ -1842,31 +1536,8 @@
     display: flex; grid-column: 1 / -1; align-items: center; justify-content: center;
   }
 
-  @media (max-width: 600px) {
-    body.is-listen-mode .listen-page { gap: 0.22rem; }
-    body.is-listen-mode .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    body.is-listen-mode .form-group.title { grid-column: 1 / -1; }
-    body.is-listen-mode .listen-url-group label { font-size: 0.62rem; }
-    body.is-listen-mode .listen-page-button { min-height: 40px; height: 40px; }
-    body.is-listen-mode .listen-pagination { min-height: 40px; }
-    body.is-listen-mode .listen-song-list {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-    }
-    body.is-listen-mode .listen-song-row {
-      grid-template-columns: minmax(0, 1fr) 30px;
-      grid-template-areas: "title add" "artist add";
-      column-gap: 0.2rem; padding-inline: 0.25rem;
-    }
-    body.is-listen-mode .listen-song-number { display: none; }
-    body.is-listen-mode .listen-add-btn { width: 30px; min-width: 30px; }
-  }
-  @media (max-height: 600px) {
-    body.is-listen-mode .listen-description { display: none; }
-    body.is-listen-mode .form-panel.show { padding-block: 0.25rem; }
-    body.is-listen-mode .listen-page { gap: 0.18rem; }
-    body.is-listen-mode .listen-song-list { gap: 0.2rem 0.4rem; }
-    body.is-listen-mode .listen-url-group label { display: none; }
-  }
+  
+  
 </style>
 </head>
 <body>
@@ -1874,6 +1545,7 @@
 <button class="song-detail-backdrop" id="songDetailBackdrop" type="button" aria-label="关闭歌曲详情" tabindex="-1"></button>
 <main class="song-detail" id="songDetailView" role="dialog" aria-modal="true" aria-label="歌曲详情" hidden>
   <a class="song-detail-back" id="songDetailBack" href="./index.html">← 返回歌单</a>
+  <p class="song-detail-label">歌曲详情</p>
   <h1 id="songDetailTitle">歌曲详情</h1>
   <p class="song-detail-category" id="songDetailCategory"></p>
   <section class="song-detail-editor" aria-label="歌曲详情">
@@ -1906,10 +1578,11 @@
       <span>🔗外链导入模式</span>
     </a>
     <div class="sidebar-effect-switches">
-      <button class="sidebar-effect-switch" id="songLayoutToggleBtn" type="button" role="switch"
-              aria-checked="false" aria-labelledby="sidebarLayoutLabel">
-        <span id="sidebarLayoutLabel">紧凑模式</span><span class="switch-dot" aria-hidden="true"></span>
-      </button>
+      <div class="ui-scale-control" role="group" aria-label="全局界面大小">
+        <button id="uiScaleDownBtn" type="button" aria-label="缩小界面" title="缩小界面">−</button>
+        <span class="ui-scale-value" id="uiScaleValue" aria-live="polite">100%</span>
+        <button id="uiScaleUpBtn" type="button" aria-label="放大界面" title="放大界面">+</button>
+      </div>
       <button class="sidebar-effect-switch" id="sakuraToggleBtn" type="button" role="switch"
               aria-checked="true" aria-labelledby="sidebarSakuraLabel">
         <span id="sidebarSakuraLabel">樱花特效</span><span class="switch-dot" aria-hidden="true"></span>
@@ -2164,7 +1837,7 @@
   const THEME_KEY = 'song_list_theme';
   const SAKURA_KEY = 'song_list_sakura_enabled';
   const GO_SETTINGS_KEY = 'song_list_go_settings';
-  const SONG_LAYOUT_KEY = 'song_list_layout';
+  const UI_SCALE_KEY = 'song_list_ui_scale';
   const RANDOM_PROFICIENCY_KEY = 'song_list_random_proficiency';
   const DEFAULT_RANDOM_PROFICIENCY_LEVELS = [1, 2, 3];
   const NETEASE_LISTEN_CACHE_KEY = 'song_list_netease_listen_cache';
@@ -2295,7 +1968,9 @@
   const goSearchTemplateInput = $('goSearchTemplateInput');
   const goSettingsCloseBtn = $('goSettingsCloseBtn');
   const sakuraToggleBtn = $('sakuraToggleBtn');
-  const songLayoutToggleBtn = $('songLayoutToggleBtn');
+  const uiScaleDownBtn = $('uiScaleDownBtn');
+  const uiScaleUpBtn = $('uiScaleUpBtn');
+  const uiScaleValue = $('uiScaleValue');
   const exportCsvBtn = $('exportCsvBtn');
   const importCsvBtn = $('importCsvBtn');
   const importCsvInput = $('importCsvInput');
@@ -3800,13 +3475,17 @@
     sakuraToggleBtn.title = sakuraEnabled ? '点击关闭樱花特效' : '点击打开樱花特效';
   }
 
-  let songListCompact = false;
-  function applySongListLayout(compact, persist = false) {
-    songListCompact = Boolean(compact);
-    document.body.dataset.songLayout = songListCompact ? 'compact' : 'normal';
-    songLayoutToggleBtn.setAttribute('aria-checked', String(songListCompact));
-    songLayoutToggleBtn.title = songListCompact ? '当前为紧凑模式，点击切换为普通模式' : '当前为普通模式，点击切换为紧凑模式';
-    if (persist) localStorage.setItem(SONG_LAYOUT_KEY, songListCompact ? 'compact' : 'normal');
+  const MIN_UI_SCALE = 80;
+  const MAX_UI_SCALE = 140;
+  const UI_SCALE_STEP = 10;
+  let uiScalePercent = 100;
+  function applyUIScale(percent, persist = false) {
+    uiScalePercent = Math.min(MAX_UI_SCALE, Math.max(MIN_UI_SCALE, percent));
+    document.documentElement.style.zoom = String(uiScalePercent / 100);
+    uiScaleValue.textContent = `${uiScalePercent}%`;
+    uiScaleDownBtn.disabled = uiScalePercent <= MIN_UI_SCALE;
+    uiScaleUpBtn.disabled = uiScalePercent >= MAX_UI_SCALE;
+    if (persist) localStorage.setItem(UI_SCALE_KEY, String(uiScalePercent));
   }
 
   function closeGoSettings() {
@@ -4468,12 +4147,6 @@
         formPanel.style.height = 'auto';
         formPanelContent.style.overflow = 'visible';
         formPanelAnimation = null;
-        if (matchMedia('(max-width: 600px), (max-height: 520px)').matches) {
-          cancelAnimationFrame(formPanelViewportFrame);
-          formPanelViewportVersion += 1;
-          const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-        }
       };
       return;
     }
@@ -5004,9 +4677,8 @@
       applySakuraEnabled(!sakuraEnabled, true);
       updateSakuraToggle();
     });
-    songLayoutToggleBtn.addEventListener('click', () => {
-      applySongListLayout(!songListCompact, true);
-    });
+    uiScaleDownBtn.addEventListener('click', () => applyUIScale(uiScalePercent - UI_SCALE_STEP, true));
+    uiScaleUpBtn.addEventListener('click', () => applyUIScale(uiScalePercent + UI_SCALE_STEP, true));
     goSearchTemplateInput.addEventListener('input', () => {
       applyGoSearchTemplate(goSearchTemplateInput.value);
     });
@@ -5315,10 +4987,13 @@
     console.warn('无法读取樱花特效设置，使用默认值', e);
   }
   try {
-    applySongListLayout(localStorage.getItem(SONG_LAYOUT_KEY) === 'compact');
+    const savedScale = Number.parseInt(localStorage.getItem(UI_SCALE_KEY), 10);
+    applyUIScale(Number.isInteger(savedScale) && savedScale >= MIN_UI_SCALE && savedScale <= MAX_UI_SCALE
+      ? savedScale
+      : 100);
   } catch (e) {
-    console.warn('无法读取歌单布局设置，使用默认普通模式', e);
-    applySongListLayout(false);
+    console.warn('无法读取界面大小设置，使用默认大小', e);
+    applyUIScale(100);
   }
   loadRandomProficiencySettings();
   updateGoButtonLabel();
