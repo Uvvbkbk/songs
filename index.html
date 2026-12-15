@@ -4776,9 +4776,7 @@
       }
       const touch = e.touches[0];
       const isOpen = sidebar.classList.contains('is-open');
-      const bounds = sidebar.getBoundingClientRect();
-      const startsInSidebar = touch.clientX >= bounds.left && touch.clientX <= bounds.right;
-      if (isOpen && startsInSidebar) {
+      if (isOpen) {
         edgeSwipeStart = {
           direction: 'close',
           identifier: touch.identifier,
